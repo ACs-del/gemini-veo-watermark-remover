@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Align README, npm metadata, userscript, and Chrome extension popup links with Google Flow (2026 diamond) video cleanup and canonical `https://pictx.ai/tools/*` destinations.
+- Bump userscript (`src/shared/userscript-header.txt` -> `0.3.1`, `@author Pictx (ACs-del)`, `@homepageURL https://pictx.ai/tools/veo-watermark-remover`) and Manifest V3 extension (`0.3.1`, Google Flow & Pictx Studio links).
+- Add Windows `Compress-Archive` fallback to `scripts/package-extension.mjs`.
+
 ## 0.3.0
 
 - Handle scaled Gemini V2 image masks and position-anchored matches against the v0.3.2 image reference.

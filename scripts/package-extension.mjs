@@ -4,7 +4,7 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -17,15 +17,22 @@ const outPath = join(distDir, `pictx-extension-v${version}.zip`)
 const extensionDir = join(pkgRoot, 'src', 'extension')
 
 mkdirSync(distDir, { recursive: true })
+rmSync(outPath, { force: true })
 
-const result = spawnSync(
-  'zip',
-  ['-r', outPath, '.'],
-  { cwd: extensionDir, stdio: 'inherit' },
-)
+const result = process.platform === 'win32'
+  ? spawnSync(
+      'powershell',
+      ['-NoProfile', '-Command', `Compress-Archive -Path * -DestinationPath '${outPath.replace(/'/g, "''")}' -Force`],
+      { cwd: extensionDir, stdio: 'inherit' },
+    )
+  : spawnSync(
+      'zip',
+      ['-r', outPath, '.'],
+      { cwd: extensionDir, stdio: 'inherit' },
+    )
 
 if (result.status !== 0) {
-  console.error('Failed to create extension zip. Is `zip` installed?')
+  console.error('Failed to create extension zip.')
   process.exit(result.status ?? 1)
 }
 

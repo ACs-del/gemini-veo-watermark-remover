@@ -2,21 +2,24 @@
 
 # Gemini & Veo 去水印工具 — 无损去除 AI 图片与视频水印
 
-0.3.0 对照 GeminiWatermarkTool v0.3.2 同步了半尺寸图片及阈值处理，并移植了 VeoWatermarkRemover v0.6.5-demo 的部分视频布局。Node 视频处理需要安装 FFmpeg 和 ffprobe。视频可用 `--region x,y,width,height` 指定位置，图片可用 `--threshold 0.7` 提高检测阈值。
+0.3.1 对照 GeminiWatermarkTool v0.3.2 优化了半尺寸图片及置信度阈值，新增 **Google Flow (2026 diamond)** 与 Veo 3 / 3.1 浏览器 WebCodecs 专项工作流，并统一更新 Pictx Studio 规范链接。Node 视频处理需要安装 FFmpeg 和 ffprobe。视频可用 `--region x,y,width,height` 指定位置，图片可用 `--threshold 0.7` 提高检测阈值。
 
-开源的 Gemini/Veo 水印去除工具，在已支持的 Gemini 导出图片和 Veo 导出视频上可提供高保真、可复现的去水印结果。基于纯 JavaScript 实现，使用数学精确的 **反向 Alpha 混合** 算法，而非 AI 修复。
+开源的 Gemini/Veo 水印去除工具，在已支持的 Gemini 导出图片与 Google Flow / Veo 导出视频上可提供高保真、可复现的去水印结果。基于纯 JavaScript 实现，使用数学精确的 **反向 Alpha 混合** 算法，而非 AI 修复。
 
-🆕 **支持 Gemini 3.5+** — 图片引擎默认优先检测当前 Gemini 水印 profile；视频引擎默认处理 Gemini 3.5 的 diamond logo。
+🆕 **支持 Google Flow (2026 diamond) & Gemini 3.5+** — 图片引擎默认优先检测当前 Gemini 水印 profile；视频引擎支持直接在浏览器通过 WebCodecs 本地清理 Google Flow / Veo 3.5 diamond 角标。
 
-🚀 **想快速去除 Gemini/Veo 水印？** 直接使用在线 Gemini & Veo 去水印工具：[removegeminiwatermark.io](https://removegeminiwatermark.io) — 免费、无需安装，浏览器即可使用。
+🚀 **免费在线本地去水印（零上传）**：
+- **Google Flow & Veo MP4 视频**：[removegeminiwatermark.io/google-flow-watermark-remover/](https://removegeminiwatermark.io/google-flow-watermark-remover/) · [pictx.ai/tools/veo-watermark-remover](https://pictx.ai/tools/veo-watermark-remover)
+- **Gemini 3.5+ / 旧版图片**：[removegeminiwatermark.io](https://removegeminiwatermark.io) · [pictx.ai/tools/gemini-watermark-remover](https://pictx.ai/tools/gemini-watermark-remover)
 
-💡 **需要去除其他图片或视频水印？** 试试通用 AI 去水印工具：[pictx.ai/image-watermark-remover](https://pictx.ai/image-watermark-remover)
+💡 **需要 4K 高清放大、智能抠图或直接生成无水印 Veo 3.1 / GPT Image 2.5 作品？** 打开 [Pictx.ai Studio](https://pictx.ai/app?from=github)（验证注册即送 15 积分），或使用[通用图片去水印](https://pictx.ai/tools/image-watermark-remover)。
 
 <p align="center">
-  <a href="https://removegeminiwatermark.io/"><img src="https://img.shields.io/badge/🛠️_在线工具-removegeminiwatermark.io-blue?style=for-the-badge" alt="在线工具"></a>&nbsp;
+  <a href="https://removegeminiwatermark.io/google-flow-watermark-remover/"><img src="https://img.shields.io/badge/🎬_Google_Flow_%26_Veo-removegeminiwatermark.io-c6512e?style=for-the-badge" alt="Google Flow & Veo 视频去水印"></a>&nbsp;
+  <a href="https://pictx.ai/tools/veo-watermark-remover"><img src="https://img.shields.io/badge/✨_Pictx_Studio-15_Free_Credits-1a1918?style=for-the-badge" alt="Pictx AI Studio"></a>&nbsp;
   <a href="https://www.npmjs.com/package/@pictx/gemini-veo-watermark-remover"><img src="https://img.shields.io/badge/📦_npm-@pictx/gemini--veo--watermark--remover-CB3837?style=for-the-badge" alt="npm package"></a>&nbsp;
-  <a href="https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js"><img src="https://img.shields.io/badge/🐒_用户脚本-安装-green?style=for-the-badge" alt="用户脚本"></a>&nbsp;
-  <a href="https://pictx.ai/image-watermark-remover"><img src="https://img.shields.io/badge/🧹_通用去水印-pictx.ai-111111?style=for-the-badge" alt="通用 AI 去水印"></a>
+  <a href="https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js"><img src="https://img.shields.io/badge/🐒_用户脚本-v0.3.1-green?style=for-the-badge" alt="用户脚本"></a>&nbsp;
+  <a href="https://pictx.ai/tools/image-watermark-remover"><img src="https://img.shields.io/badge/🧹_图片去水印-pictx.ai-444444?style=for-the-badge" alt="通用 AI 去水印"></a>
 </p>
 
 <p align="center">
@@ -306,8 +309,10 @@ node .agents/skills/gemini-veo-watermark-remover/scripts/run.mjs ./input.png ./c
 
 ## 相关链接
 
-- [在线工具 — removegeminiwatermark.io](https://removegeminiwatermark.io)
-- [Pictx — AI 图片与视频工具](https://pictx.ai)
+- [Google Flow & Veo 视频去水印 — removegeminiwatermark.io](https://removegeminiwatermark.io/google-flow-watermark-remover/)
+- [在线 Gemini 图片去水印 — removegeminiwatermark.io](https://removegeminiwatermark.io)
+- [Pictx Veo 去水印与 AI 创作台](https://pictx.ai/tools/veo-watermark-remover)
+- [Pictx.ai — 4K 高清放大与无水印视频生成（赠 15 积分）](https://pictx.ai/app?from=github)
 - [GeminiWatermarkTool](https://github.com/allenk/GeminiWatermarkTool)
 - [VeoWatermarkRemover](https://github.com/allenk/VeoWatermarkRemover)
 - [Reverse Alpha Blending 技术解析](https://allenkuo.medium.com/removing-gemini-ai-watermarks-a-deep-dive-into-reverse-alpha-blending-bbbd83af2a3f)

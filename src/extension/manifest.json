@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Gemini Watermark Remover (Images)",
-  "description": "Clean visible watermarks from supported Gemini images locally in previews, copies and downloads.",
-  "version": "0.3.0",
+  "name": "Gemini Watermark Remover — by Pictx",
+  "description": "Clean visible Gemini corner watermarks locally in previews, copies and downloads using reverse alpha blending. Zero uploads.",
+  "version": "0.3.1",
   "permissions": [
     "activeTab",
     "storage"

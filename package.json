@@ -1,10 +1,10 @@
 {
   "name": "@pictx/gemini-veo-watermark-remover",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publishConfig": {
     "access": "public"
   },
-  "description": "Remove Gemini 3.5+/legacy image watermarks and Veo video watermarks locally with reverse alpha blending. Browser, CLI, SDK, extension, userscript.",
+  "description": "Remove Gemini 3.5+/legacy image watermarks and Google Flow / Veo MP4 video watermarks locally with reverse alpha blending. Browser, CLI, SDK, extension, userscript.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -51,6 +51,7 @@
   "keywords": [
     "gemini",
     "veo",
+    "google-flow",
     "watermark",
     "remover",
     "image",
@@ -58,11 +59,13 @@
     "webcodecs",
     "reverse-alpha-blending",
     "chrome-extension",
-    "userscript"
+    "userscript",
+    "ai-video",
+    "pictx"
   ],
   "license": "MIT",
   "author": "ACs-del",
-  "homepage": "https://pictx.ai",
+  "homepage": "https://pictx.ai/tools/veo-watermark-remover",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ACs-del/gemini-veo-watermark-remover.git"

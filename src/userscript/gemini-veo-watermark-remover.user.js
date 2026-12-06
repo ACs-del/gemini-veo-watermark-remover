@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         Gemini Image Watermark Remover
 // @namespace    https://removegeminiwatermark.io
-// @version      0.3.0
-// @description  Removes visible Gemini image watermarks on Gemini pages (images only). For Veo videos use removegeminiwatermark.io or pictx CLI. 100% local.
-// @author       ACs-del
+// @version      0.3.1
+// @description  Removes visible Gemini image watermarks locally on Gemini & AI Studio (zero uploads). For Veo & Google Flow MP4 video cleanup or 4K AI upscaling, use removegeminiwatermark.io or pictx.ai.
+// @author       Pictx (ACs-del)
 // @match        https://gemini.google.com/*
 // @match        https://aistudio.google.com/*
 // @grant        none
 // @license      MIT
-// @homepageURL  https://removegeminiwatermark.io
+// @homepageURL  https://pictx.ai/tools/veo-watermark-remover
 // @supportURL   https://github.com/ACs-del/gemini-veo-watermark-remover/issues
 // @downloadURL  https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js
 // @updateURL    https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js
