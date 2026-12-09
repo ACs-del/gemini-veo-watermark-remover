@@ -102,6 +102,8 @@ Automatically removes watermarks from Gemini-generated **images** on Gemini page
 3. Preview, copy, and download actions return cleaned images.
 4. If the page becomes slow, disable the extension from the popup and refresh Gemini.
 
+[Chrome extension privacy policy](docs/extension-privacy.md)
+
 ### Userscript (Tampermonkey / Violentmonkey — Gemini images only)
 
 1. Install a userscript manager (e.g., Tampermonkey).
