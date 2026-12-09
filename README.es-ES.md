@@ -1,22 +1,24 @@
+[English](README.md) · [中文文档](README_zh.md)
 
+# Eliminador de marcas de agua de Gemini y Veo
 
-[中文文档](README_zh.md)
+Esta herramienta de código abierto elimina las marcas de agua visibles de las imágenes de Gemini y de los vídeos de Google Flow y Veo. El motor está escrito en JavaScript y utiliza la mezcla alfa inversa para reconstruir los píxeles de la zona afectada.
 
-# Eliminador de Marcas de Agua de Gemini y Veo — Herramienta de Eliminación de Marcas de Agua de IA sin Pérdidas
+La versión 0.3.1 mejora la detección en imágenes a media escala y el ajuste del umbral de confianza. También permite procesar en Chrome, mediante WebCodecs, vídeos de Google Flow con el logotipo de diamante de 2026 y vídeos de Veo 3 y 3.1. En Node.js, el procesamiento de vídeo requiere que `ffmpeg` y `ffprobe` estén en el `PATH`. Use `--region x,y,width,height` para especificar la zona del vídeo o `--threshold 0.7` para exigir una mayor confianza en la detección de imágenes.
 
-Una herramienta de código abierto para **eliminar las marcas de agua de imágenes de Gemini y videos de Veo** de las salidas generadas por IA compatibles, con resultados de alta fidelidad y reproducibles. Construida con JavaScript puro, el motor utiliza un algoritmo matemáticamente exacto de **Mezcla Alfa Inversa** en lugar del relleno de IA impredecible.
+**Herramientas gratuitas en el navegador.** El archivo se procesa en su dispositivo.
 
-🆕 **Compatibilidad con Gemini 3.5+** — las imágenes apuntan al perfil actual de Gemini por defecto con alternativa para versiones anteriores, y los videos ahora usan por defecto el perfil del logotipo de diamante de Gemini 3.5.
+- **Vídeos MP4 de Google Flow y Veo** · [removegeminiwatermark.io](https://removegeminiwatermark.io/google-flow-watermark-remover/) · [Pictx](https://pictx.ai/tools/veo-watermark-remover)
+- **Imágenes de Gemini 3.5+ y versiones anteriores** · [removegeminiwatermark.io](https://removegeminiwatermark.io) · [Pictx](https://pictx.ai/tools/gemini-watermark-remover)
 
-🚀 **¿Busca la `Herramienta en línea para eliminar marcas de agua de Gemini y Veo (Recomendada)`? Pruebe [removegeminiwatermark.io](https://removegeminiwatermark.io)** — gratuita, sin instalación, funciona directamente en su navegador.
-
-💡 **¿Necesita eliminar otras marcas de agua de imágenes o videos?** Pruebe el eliminador de marcas de agua de IA de propósito general: [pictx.ai/image-watermark-remover](https://pictx.ai/image-watermark-remover)
+[Pictx Studio](https://pictx.ai/app?from=github) ofrece ampliación a 4K, eliminación de fondos y generación con Veo 3.1 y GPT Image 2.5, con 15 créditos de bienvenida al registrarse. Para otras marcas visibles en imágenes, pruebe el [eliminador de marcas de agua de Pictx](https://pictx.ai/tools/image-watermark-remover).
 
 <p align="center">
-  <a href="https://removegeminiwatermark.io/"><img src="https://img.shields.io/badge/🛠️_Online_Tool-removegeminiwatermark.io-blue?style=for-the-badge" alt="Online Tool"></a>&nbsp;
-  <a href="https://www.npmjs.com/package/@pictx/gemini-veo-watermark-remover"><img src="https://img.shields.io/badge/📦_npm-@pictx/gemini--veo--watermark--remover-CB3837?style=for-the-badge" alt="npm package"></a>&nbsp;
-  <a href="https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js"><img src="https://img.shields.io/badge/🐒_Userscript-Install-green?style=for-the-badge" alt="Userscript"></a>&nbsp;
-  <a href="https://pictx.ai/image-watermark-remover"><img src="https://img.shields.io/badge/🧹_General_Remover-pictx.ai-111111?style=for-the-badge" alt="General AI Watermark Remover"></a>
+  <a href="https://removegeminiwatermark.io/google-flow-watermark-remover/"><img src="https://img.shields.io/badge/🎬_Google_Flow_%26_Veo-removegeminiwatermark.io-c6512e?style=for-the-badge" alt="Eliminador para Google Flow y Veo"></a>&nbsp;
+  <a href="https://pictx.ai/tools/veo-watermark-remover"><img src="https://img.shields.io/badge/✨_Pictx_Studio-15_Free_Credits-1a1918?style=for-the-badge" alt="Pictx AI Studio"></a>&nbsp;
+  <a href="https://www.npmjs.com/package/@pictx/gemini-veo-watermark-remover"><img src="https://img.shields.io/badge/📦_npm-@pictx/gemini--veo--watermark--remover-CB3837?style=for-the-badge" alt="Paquete npm"></a>&nbsp;
+  <a href="https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js"><img src="https://img.shields.io/badge/🐒_Userscript-v0.3.1-green?style=for-the-badge" alt="Userscript"></a>&nbsp;
+  <a href="https://pictx.ai/tools/image-watermark-remover"><img src="https://img.shields.io/badge/🧹_Image_Cleaner-pictx.ai-444444?style=for-the-badge" alt="Eliminador de marcas de agua de imágenes"></a>
 </p>
 
 <p align="center">
@@ -27,7 +29,7 @@ Una herramienta de código abierto para **eliminar las marcas de agua de imágen
 
 - ✅ **Gemini + Veo** — Primera herramienta que maneja tanto marcas de agua de imágenes de Gemini como de videos de Veo
 - ✅ **Gemini 3.5+ + Legacy** — Perfil actual de Gemini 36×36/96×96 con alternativa automática para versiones anteriores.
-- ✅ **Logotipo de Diamante para Videos de Gemini 3.5** — El modo de video sigue a VeoWatermarkRemover v0.5.0: logotipo de diamante por defecto, texto antiguo "Veo" mediante `--legacy`.
+- ✅ **Logotipo de Diamante para Videos de Gemini 3.5** — El modo de video sigue a VeoWatermarkRemover v0.6.5: logotipo de diamante por defecto, texto antiguo "Veo" mediante `--legacy`.
 - ✅ **Procesamiento 100% Local** — Todo el procesamiento ocurre localmente. No se sube nada.
 - ✅ **Precisión Matemática** — Fórmula de Mezcla Alfa Inversa, no alucinación de IA.
 - ✅ **Detección Automática** — La coincidencia de plantillas NCC identifica el tamaño y la posición de la marca de agua.
@@ -42,12 +44,12 @@ No todos los canales de distribución manejan tanto **imágenes** de Gemini como
 | --- | :---: | :---: | --- |
 | npm `@pictx/gemini-veo-watermark-remover` | ✅ | ✅ | `.../browser`, `.../node`, `.../gemini` |
 | CLI `pictx remove` | ✅ | ✅ | Carpetas por lotes con `--out-dir` |
-| Habilidad de Agente | ✅ | ✅ | Envuelve la CLI |
-| [removegeminiwatermark.io](https://removegeminiwatermark.io) | ✅ | ✅ | Canalización WebCodecs basada en carga |
+| Habilidad de Agente | ✅ | ✅ | Utiliza la CLI |
+| [removegeminiwatermark.io](https://removegeminiwatermark.io) | ✅ | ✅ | Procesamiento local del archivo con WebCodecs |
 | Extensión de Chrome | ✅ | ❌ | Solo imágenes de la página de Gemini; copiar + descargar limpiadas |
 | Userscript | ✅ | ❌ | Solo imágenes de la página de Gemini |
 
-Para videos de Veo desde el navegador, use la herramienta en línea o `npx pictx remove video.mp4`. La extensión y el userscript permanecen intencionalmente solo para imágenes porque se integran con las vistas previas de chat de Gemini, no con la decodificación completa de archivos de video.
+Para videos de Veo desde el navegador, use la herramienta en línea o `pictx remove video.mp4`. La extensión y el userscript permanecen intencionalmente solo para imágenes porque se integran con las vistas previas de chat de Gemini, no con la decodificación completa de archivos de video.
 
 ## Ejemplos de Eliminación de Marcas de Agua
 
@@ -55,7 +57,7 @@ Para videos de Veo desde el navegador, use la herramienta en línea o `npx pictx
 
 | Imagen Original | Marca de Agua Eliminada |
 | --- | --- |
-| ![Before](https://removegeminiwatermark.io/images/demo-before.webp) | ![After](https://removegeminiwatermark.io/images/demo-after.webp) |
+| ![Antes](https://removegeminiwatermark.io/images/demo-before.webp) | ![Después](https://removegeminiwatermark.io/images/demo-after.webp) |
 
 ### Videos
 
@@ -75,7 +77,7 @@ Las muestras en resolución completa y los pasos para regeneración local se enc
 
 ## Novedades
 
-El motor de video se ha actualizado para seguir [VeoWatermarkRemover v0.5.0-demo](https://github.com/allenk/VeoWatermarkRemover/releases/tag/v0.5.0-demo). Las salidas de video de Gemini 3.5+ ahora usan el logotipo de diamante de Gemini en lugar de la antigua superposición de texto "Veo", por lo que `pictx remove video.mp4` apunta al perfil de diamante por defecto.
+El motor de video se ha actualizado para seguir [VeoWatermarkRemover v0.6.5-demo](https://github.com/allenk/VeoWatermarkRemover/releases/tag/v0.6.5-demo). Las salidas de video de Gemini 3.5+ ahora usan el logotipo de diamante de Gemini en lugar de la antigua superposición de texto "Veo", por lo que `pictx remove video.mp4` apunta al perfil de diamante por defecto.
 
 Los videos anteriores a Gemini 3.5 con la marca de agua de texto "Veo" deben procesarse con `--legacy`. No hay una alternativa automática entre perfiles de video porque las formas y posiciones difieren, y aplicar el perfil incorrecto puede dañar el fotograma.
 
@@ -94,7 +96,7 @@ La forma más rápida y sencilla: funciona tanto para imágenes de Gemini como p
 
 Elimina automáticamente las marcas de agua de las **imágenes** generadas por Gemini en las páginas de Gemini (no videos de Veo):
 
-1. Instale desde la Chrome Web Store (próximamente), cargue sin empaquetar desde `src/extension/`, o use el zip de GitHub Release.
+1. Descargue el [ZIP de la extensión](https://github.com/ACs-del/gemini-veo-watermark-remover/releases/download/v0.3.1/pictx-extension-v0.3.1.zip) y descomprímalo. Abra `chrome://extensions`, active el **Modo de desarrollador**, seleccione **Cargar descomprimida** y elija la carpeta extraída.
 2. Abra Gemini. La extensión procesa automáticamente las imágenes compatibles.
 3. Las acciones de vista previa, copiar y descargar devuelven imágenes limpias.
 4. Si la página se vuelve lenta, desactive la extensión desde el popup y actualice Gemini.
@@ -184,7 +186,7 @@ Al calibrar el mapa Alfa exacto a partir de salidas conocidas, reconstruimos los
 
 ### Detección
 
-1. **Búsqueda en catálogo de perfiles** — coincide las dimensiones de la imagen para predecir primero el perfil actual de Gemini 3.5+, luego legacy cuando sea necesario.
+1. **Búsqueda en catálogo de perfiles** — compara las dimensiones de la imagen con el catálogo. Primero prueba el perfil de Gemini 3.5+ y, si hace falta, el de versiones anteriores.
 2. **Coincidencia de plantillas NCC** — Búsqueda de Correlación Cruzada Normalizada en la región inferior derecha.
 3. **Validación de restauración** — confirma que la marca de agua detectada es real antes de aplicar la eliminación (desactive con `--adaptive off`).
 4. **Umbral de confianza** — solo aplica la eliminación cuando la confianza de detección ≥ 50%.
@@ -202,7 +204,7 @@ A partir de Gemini 3.5, Google cambió la posición de la marca de agua visible 
 
 ### Soporte de Perfil de Video Gemini 3.5+
 
-A partir de Gemini 3.5, las salidas de video usan el logotipo de diamante de Gemini en la esquina inferior derecha. Siguiendo a VeoWatermarkRemover v0.5.0, la canalización de video JS ahora usa el modo diamante por defecto y mantiene el perfil de texto antiguo "Veo" detrás de `--legacy`.
+A partir de Gemini 3.5, las salidas de video usan el logotipo de diamante de Gemini en la esquina inferior derecha. Siguiendo a VeoWatermarkRemover v0.6.5, la canalización de video JS ahora usa el modo diamante por defecto y mantiene el perfil de texto antiguo "Veo" detrás de `--legacy`.
 
 | Uso en CLI | Perfil de video | Caso de uso |
 | --- | --- | --- |
@@ -225,7 +227,7 @@ Códigos de salida:
 | Condición | Tamaño de Marca de Agua | Margen Derecho | Margen Inferior |
 | --- | --- | --- | --- |
 | Actual / V2 grande (>1024px en ambos ejes) | 96×96 | 192px | 192px |
-| Actual / V2 pequeño | 36×36 | Consciente del aspecto | Consciente del aspecto |
+| Actual / V2 pequeño | 36×36 | Según la relación de aspecto | Según la relación de aspecto |
 | Legacy / V1 grande (>1024px en ambos ejes) | 96×96 | 64px | 64px |
 | Legacy / V1 pequeño | 48×48 | 32px | 32px |
 
@@ -304,8 +306,8 @@ node build.js --watch
 ## Habilidad de Agente
 
 ```bash
-pnpm dlx skills add ACs-del/gemini-veo-watermark-remover --skill @pictx/gemini-veo-watermark-remover
-node skills/gemini-veo-watermark-remover/scripts/run.mjs ./input.png ./clean.png
+pnpm dlx skills add ACs-del/gemini-veo-watermark-remover --skill gemini-veo-watermark-remover
+node .agents/skills/gemini-veo-watermark-remover/scripts/run.mjs ./input.png ./clean.png
 ```
 
 ## Descargo de Responsabilidad Legal
@@ -315,13 +317,15 @@ Este proyecto se publica bajo la Licencia MIT. La eliminación de marcas de agua
 ## Créditos
 
 - Método de Mezcla Alfa Inversa basado en [GeminiWatermarkTool](https://github.com/allenk/GeminiWatermarkTool) de Allen Kuo (Licencia MIT)
-- El perfil de imagen/video de diamante de Gemini 3.5 sigue a [GeminiWatermarkTool v0.3.1](https://github.com/allenk/GeminiWatermarkTool/releases/tag/v0.3.1)
-- El comportamiento del perfil de video sigue a [VeoWatermarkRemover v0.5.0-demo](https://github.com/allenk/VeoWatermarkRemover/releases/tag/v0.5.0-demo)
+- El perfil de imagen/video de diamante de Gemini 3.5 sigue a [GeminiWatermarkTool v0.3.2](https://github.com/allenk/GeminiWatermarkTool/releases/tag/v0.3.2)
+- El comportamiento del perfil de video sigue a [VeoWatermarkRemover v0.6.5-demo](https://github.com/allenk/VeoWatermarkRemover/releases/tag/v0.6.5-demo)
 
 ## Enlaces Relacionados
 
-- [Herramienta en Línea — removegeminiwatermark.io](https://removegeminiwatermark.io)
-- [Pictx — Herramientas de imágenes y videos de IA](https://pictx.ai)
+- [Herramienta para vídeos de Google Flow y Veo](https://removegeminiwatermark.io/google-flow-watermark-remover/)
+- [Herramienta para imágenes de Gemini](https://removegeminiwatermark.io)
+- [Eliminador de marcas de agua de Veo de Pictx](https://pictx.ai/tools/veo-watermark-remover)
+- [Pictx Studio — ampliación a 4K y generación de imágenes y vídeos](https://pictx.ai/app?from=github)
 - [GeminiWatermarkTool](https://github.com/allenk/GeminiWatermarkTool) — Implementación original en C/C++
 - [VeoWatermarkRemover](https://github.com/allenk/VeoWatermarkRemover) — CLI original de Veo
 - [Análisis Profundo de la Mezcla Alfa Inversa](https://allenkuo.medium.com/removing-gemini-ai-watermarks-a-deep-dive-into-reverse-alpha-blending-bbbd83af2a3f)

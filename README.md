@@ -1,4 +1,4 @@
-[中文文档](README_zh.md)
+[中文文档](README_zh.md) · [Español](README.es-ES.md)
 
 # Gemini & Veo Watermark Remover — Lossless AI Watermark Removal Tool
 

@@ -1,4 +1,4 @@
-[English](README.md)
+[English](README.md) · [Español](README.es-ES.md)
 
 # Gemini & Veo 去水印工具 — 无损去除 AI 图片与视频水印
 
