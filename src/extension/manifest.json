@@ -4,7 +4,6 @@
   "description": "Clean visible Gemini corner watermarks locally in previews, copies and downloads using reverse alpha blending. Zero uploads.",
   "version": "0.3.1",
   "permissions": [
-    "activeTab",
     "storage"
   ],
   "host_permissions": [
