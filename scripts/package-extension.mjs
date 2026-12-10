@@ -19,10 +19,26 @@ const extensionDir = join(pkgRoot, 'src', 'extension')
 mkdirSync(distDir, { recursive: true })
 rmSync(outPath, { force: true })
 
+const psScript = `
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$src = (Resolve-Path '.').Path
+$dst = '${outPath.replace(/'/g, "''")}'
+$zip = [System.IO.Compression.ZipFile]::Open($dst, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+  Get-ChildItem -File -Recurse | ForEach-Object {
+    $rel = $_.FullName.Substring($src.Length + 1).Replace([char]92, [char]47)
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+  }
+} finally {
+  $zip.Dispose()
+}
+`.trim()
+
 const result = process.platform === 'win32'
   ? spawnSync(
       'powershell',
-      ['-NoProfile', '-Command', `Compress-Archive -Path * -DestinationPath '${outPath.replace(/'/g, "''")}' -Force`],
+      ['-NoProfile', '-Command', psScript],
       { cwd: extensionDir, stdio: 'inherit' },
     )
   : spawnSync(
