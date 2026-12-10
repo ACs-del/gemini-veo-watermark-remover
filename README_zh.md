@@ -97,7 +97,7 @@ Gemini 3.5+ diamond logo（1920×1080，默认 profile）：
 
 在 Gemini 页面自动处理生成**图片**（不支持 Veo 视频）：
 
-1. 下载并解压 [Chrome 扩展 ZIP](https://github.com/ACs-del/gemini-veo-watermark-remover/releases/download/v0.3.0/pictx-extension-v0.3.0.zip)，在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」。
+1. 打开 [Chrome 应用商店中的 Gemini Watermark Remover — by Pictx](https://chromewebstore.google.com/detail/gemini-watermark-remover/bbjcijbeehiiaakdlokanflmoloioige)，点击「添加至 Chrome」，然后点击「添加扩展程序」确认安装。
 2. 打开 Gemini，扩展自动处理支持的图片。
 3. 预览、复制、下载均返回清理后的图片。
 4. 若页面变慢，可在 popup 中关闭开关并刷新 Gemini。

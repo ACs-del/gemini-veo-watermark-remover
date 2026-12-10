@@ -97,7 +97,7 @@ The fastest and easiest way — works for both Gemini images and Veo videos:
 
 Automatically removes watermarks from Gemini-generated **images** on Gemini pages (not Veo videos):
 
-1. Download the [extension ZIP](https://github.com/ACs-del/gemini-veo-watermark-remover/releases/download/v0.3.0/pictx-extension-v0.3.0.zip), extract it, then open `chrome://extensions`, enable Developer mode and choose **Load unpacked**.
+1. Open [Gemini Watermark Remover — by Pictx in the Chrome Web Store](https://chromewebstore.google.com/detail/gemini-watermark-remover/bbjcijbeehiiaakdlokanflmoloioige), select **Add to Chrome**, then confirm **Add extension**.
 2. Open Gemini. The extension automatically processes supported images.
 3. Preview, copy, and download actions return cleaned images.
 4. If the page becomes slow, disable the extension from the popup and refresh Gemini.

@@ -96,7 +96,7 @@ La forma más rápida y sencilla: funciona tanto para imágenes de Gemini como p
 
 Elimina automáticamente las marcas de agua de las **imágenes** generadas por Gemini en las páginas de Gemini (no videos de Veo):
 
-1. Descargue el [ZIP de la extensión](https://github.com/ACs-del/gemini-veo-watermark-remover/releases/download/v0.3.1/pictx-extension-v0.3.1.zip) y descomprímalo. Abra `chrome://extensions`, active el **Modo de desarrollador**, seleccione **Cargar descomprimida** y elija la carpeta extraída.
+1. Abra [Gemini Watermark Remover — by Pictx en Chrome Web Store](https://chromewebstore.google.com/detail/gemini-watermark-remover/bbjcijbeehiiaakdlokanflmoloioige), seleccione **Añadir a Chrome** y confirme con **Añadir extensión**.
 2. Abra Gemini. La extensión procesa automáticamente las imágenes compatibles.
 3. Las acciones de vista previa, copiar y descargar devuelven imágenes limpias.
 4. Si la página se vuelve lenta, desactive la extensión desde el popup y actualice Gemini.
