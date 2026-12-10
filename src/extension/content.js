@@ -533,6 +533,47 @@
   }
 
   // src/shared/pageImages.js
+  var GEMINI_IMAGE_HOST = /^https:\/\/[\w.-]+\.googleusercontent\.com\//;
+  var GOOGLE_SIZE_SUFFIX = /=([whs]\d+[^/?#]*)(?=([?#]|$))/i;
+  function normalizeOriginalGoogleUrl(rawUrl) {
+    if (!rawUrl || !GEMINI_IMAGE_HOST.test(rawUrl)) return rawUrl;
+    if (GOOGLE_SIZE_SUFFIX.test(rawUrl)) {
+      return rawUrl.replace(GOOGLE_SIZE_SUFFIX, "=s0");
+    }
+    return rawUrl;
+  }
+  async function fetchBlobWithExtensionFallback(url) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.blob();
+    } catch {
+    }
+    if (typeof chrome !== "undefined" && chrome.runtime?.sendMessage) {
+      const response = await chrome.runtime.sendMessage({ type: "gvwr-fetch-image", url }).catch(() => null);
+      if (response?.ok && Array.isArray(response.bytes)) {
+        return new Blob([new Uint8Array(response.bytes)], { type: response.contentType || "image/png" });
+      }
+    }
+    return null;
+  }
+  async function decodeAndCleanUrl(url) {
+    const blob = await fetchBlobWithExtensionFallback(url);
+    if (!blob) return null;
+    const bitmap = await createImageBitmap(blob);
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      if (!processImage(pixels).processed) return null;
+      ctx.putImageData(pixels, 0, 0);
+      return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    } finally {
+      bitmap.close();
+    }
+  }
   function observeGeminiImages({ enabled = true, onCleaned = () => {
   } } = {}) {
     const records = /* @__PURE__ */ new Map();
@@ -545,15 +586,32 @@
         img.src = record.src;
         if (record.srcset !== null) img.setAttribute("srcset", record.srcset);
       }
+      if (record.fullUrl) URL.revokeObjectURL(record.fullUrl);
       records.delete(img);
       URL.revokeObjectURL(record.url);
+    }
+    async function resolveFullBlob(record) {
+      if (record.fullBlob) return record.fullBlob;
+      const fullSrc = normalizeOriginalGoogleUrl(record.source);
+      if (fullSrc && fullSrc !== record.source) {
+        try {
+          const cleanedFull = await decodeAndCleanUrl(fullSrc);
+          if (cleanedFull) {
+            record.fullBlob = cleanedFull;
+            record.fullUrl = URL.createObjectURL(cleanedFull);
+            return cleanedFull;
+          }
+        } catch {
+        }
+      }
+      return record.blob;
     }
     async function inspect(img) {
       if (!enabled || !img.isConnected || !img.complete || Math.min(img.naturalWidth, img.naturalHeight) < 128) return;
       const src = img.currentSrc || img.src;
       if (records.get(img)?.url === img.src || pending.get(img) === src) return;
       restore(img);
-      if (!img.closest(container) && !/^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(src)) return;
+      if (!img.closest(container) && !GEMINI_IMAGE_HOST.test(src)) return;
       pending.set(img, src);
       try {
         const canvas = document.createElement("canvas");
@@ -565,14 +623,17 @@
           ctx.drawImage(img, 0, 0);
           pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
         } catch {
-          const res = await fetch(src);
-          if (!res.ok) return;
-          const bitmap = await createImageBitmap(await res.blob());
-          canvas.width = bitmap.width;
-          canvas.height = bitmap.height;
-          ctx.drawImage(bitmap, 0, 0);
-          bitmap.close();
-          pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const fetchedBlob = await fetchBlobWithExtensionFallback(src);
+          if (!fetchedBlob) return;
+          const bitmap = await createImageBitmap(fetchedBlob);
+          try {
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            ctx.drawImage(bitmap, 0, 0);
+            pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          } finally {
+            bitmap.close();
+          }
         }
         if (!processImage(pixels).processed) return;
         ctx.putImageData(pixels, 0, 0);
@@ -611,7 +672,7 @@
       if (images.length !== 1) return;
       const record = images[0][1];
       if (control instanceof HTMLAnchorElement) {
-        if (control.hasAttribute("download")) control.href = record.url;
+        if (control.hasAttribute("download")) control.href = record.fullUrl || record.url;
         return;
       }
       const label = [control.ariaLabel, control.title, control.dataset.testid, control.textContent].filter(Boolean).join(" ");
@@ -619,14 +680,22 @@
       if (/download|下载|下載|ダウンロード|descargar|herunterladen/i.test(label)) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        const link = document.createElement("a");
-        link.href = record.url;
-        link.download = "gemini-clean.png";
-        link.click();
+        resolveFullBlob(record).then((bestBlob) => {
+          const href = bestBlob === record.fullBlob && record.fullUrl ? record.fullUrl : record.url;
+          const link = document.createElement("a");
+          link.href = href;
+          link.download = "gemini-clean.png";
+          link.click();
+        }).catch(() => {
+          const link = document.createElement("a");
+          link.href = record.url;
+          link.download = "gemini-clean.png";
+          link.click();
+        });
       } else if (/copy|复制|複製|コピー|copiar|kopieren/i.test(label) && navigator.clipboard?.write) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        navigator.clipboard.write([new ClipboardItem({ "image/png": record.blob })]).catch(console.warn);
+        resolveFullBlob(record).then((bestBlob) => navigator.clipboard.write([new ClipboardItem({ "image/png": bestBlob })])).catch(console.warn);
       }
     }, true);
     scan(document);

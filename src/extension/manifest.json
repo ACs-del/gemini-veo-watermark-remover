@@ -2,16 +2,20 @@
   "manifest_version": 3,
   "name": "Gemini Watermark Remover — by Pictx",
   "description": "Clean visible Gemini corner watermarks locally in previews, copies and downloads using reverse alpha blending. Zero uploads.",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "permissions": [
-    "storage"
+    "storage",
+    "activeTab"
   ],
   "host_permissions": [
     "https://gemini.google.com/*",
-    "https://aistudio.google.com/*"
+    "https://business.gemini.google/*",
+    "https://aistudio.google.com/*",
+    "https://*.googleusercontent.com/*"
   ],
   "action": {
     "default_popup": "popup.html",
+    "default_title": "Gemini Watermark Remover — by Pictx",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -29,6 +33,7 @@
     {
       "matches": [
         "https://gemini.google.com/*",
+        "https://business.gemini.google/*",
         "https://aistudio.google.com/*"
       ],
       "js": [
