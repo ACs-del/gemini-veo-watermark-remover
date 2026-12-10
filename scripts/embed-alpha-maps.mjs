@@ -157,19 +157,18 @@ async function generateExtensionIcons() {
   const iconsDir = join(root, 'src', 'extension', 'icons')
   await mkdir(iconsDir, { recursive: true })
 
-  for (const size of [16, 48, 128]) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-      <defs>
-        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#6366f1"/>
-          <stop offset="100%" stop-color="#8b5cf6"/>
-        </linearGradient>
-      </defs>
-      <rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="url(#g)"/>
-      <path fill="#fff" opacity="0.95" d="M${size * 0.5} ${size * 0.18} L${size * 0.62} ${size * 0.38} L${size * 0.82} ${size * 0.5} L${size * 0.62} ${size * 0.62} L${size * 0.5} ${size * 0.82} L${size * 0.38} ${size * 0.62} L${size * 0.18} ${size * 0.5} L${size * 0.38} ${size * 0.38} Z"/>
-    </svg>`
-
-    await sharp(Buffer.from(svg)).png().toFile(join(iconsDir, `icon${size}.png`))
+  const logo = join(iconsDir, 'brand.svg')
+  for (const size of [16, 32, 48, 128]) {
+    const padding = size === 128 ? 16 : 0
+    const artworkSize = size - 2 * padding
+    await sharp(logo, { density: 384 })
+      .resize(artworkSize, artworkSize)
+      .extend({
+        top: padding, bottom: padding, left: padding, right: padding,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png()
+      .toFile(join(iconsDir, `icon${size}.png`))
   }
 }
 

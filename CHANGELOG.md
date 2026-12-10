@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Use the website’s double-star icon in the Chrome toolbar, store listing, and popup.
+- Open Gemini, batch clean saved images, or open the Veo video tool directly from the popup. Show the local cleanup count after the first image.
+
 ## 0.3.1
 
 - Align README, npm metadata, userscript, and Chrome extension popup links with Google Flow (2026 diamond) video cleanup and canonical `https://pictx.ai/tools/*` destinations.

@@ -1,31 +1,26 @@
 'use strict';
 
-const toggleEl = document.getElementById('gvwr-toggle');
-const statusEl = document.getElementById('gvwr-status');
-const cleanedCountEl = document.getElementById('gvwr-cleaned-count');
-const sessionCountEl = document.getElementById('gvwr-session-count');
+const toggle = document.getElementById('cleanup');
+const count = document.getElementById('count');
+document.getElementById('version').textContent = 'v' + chrome.runtime.getManifest().version;
 
-function updateStatusText(enabled) {
-  statusEl.textContent = enabled ? 'Enabled' : 'Disabled';
-  statusEl.style.color = enabled ? '#2e7d32' : '#888';
+function showCount(total) {
+  count.hidden = !(total > 0);
+  count.textContent = count.hidden ? '' : total.toLocaleString() + (total === 1 ? ' image cleaned' : ' images cleaned');
 }
 
-// Load persisted state and stats
-chrome.storage.local.get(
-  { gvwrEnabled: true, gvwrTotalCleaned: 0, gvwrSessionCleaned: 0 },
-  (result) => {
-    toggleEl.checked = result.gvwrEnabled;
-    updateStatusText(result.gvwrEnabled);
-    cleanedCountEl.textContent = result.gvwrTotalCleaned;
-    sessionCountEl.textContent = result.gvwrSessionCleaned;
-  },
-);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  if (changes.gvwrTotalCleaned) showCount(changes.gvwrTotalCleaned.newValue);
+  if (changes.gvwrEnabled) toggle.checked = changes.gvwrEnabled.newValue !== false;
+});
 
-toggleEl.addEventListener('change', () => {
-  const enabled = toggleEl.checked;
-  chrome.storage.local.set({ gvwrEnabled: enabled });
-  updateStatusText(enabled);
+chrome.storage.local.get({ gvwrEnabled: true, gvwrTotalCleaned: 0 }).then(state => {
+  toggle.checked = state.gvwrEnabled;
+  showCount(state.gvwrTotalCleaned);
+  toggle.disabled = false;
+});
 
-  // Notify all matching content scripts of the state change
-  chrome.runtime.sendMessage({ type: 'gvwr-toggle', enabled });
+toggle.addEventListener('change', () => {
+  chrome.storage.local.set({ gvwrEnabled: toggle.checked });
 });
