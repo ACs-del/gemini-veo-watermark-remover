@@ -98,8 +98,11 @@ export function getGeminiAlphaMap(key) {
   const size = Number(scaled[1])
   if (size < 1 || size > 512) return null
   const base = geminiAlphaMapRegistry.get('gemini-v2-96')
+  if (!base) return null
   const data = resizeAlphaMap(base.data, base.width, base.height, size, size)
-  return { data, width: size, height: size, source: base.source }
+  const computed = { data, width: size, height: size, source: base.source }
+  geminiAlphaMapRegistry.set(key, computed)
+  return computed
 }
 
 export function registerGeminiAlphaMap(key, data, size, source = 'custom') {

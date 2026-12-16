@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Gemini 워터마크 제거기 — by Pictx"
+  },
+  "extDescription": {
+    "message": "Gemini 이미지 모서리 워터마크를 로컬에서 자동 제거합니다. 미리보기·복사·원본 다운로드 지원. 서버 업로드 없음."
+  },
+  "brandTitle": {
+    "message": "Gemini 워터마크 제거기"
+  },
+  "brandSubtitle": {
+    "message": "by Pictx · 100% 로컬 처리, 업로드 없음"
+  },
+  "statusActiveOnTab": {
+    "message": "이 탭에서 활성화됨"
+  },
+  "statusPausedOnTab": {
+    "message": "이 Gemini 탭에서 일시 중지됨"
+  },
+  "statusPaused": {
+    "message": "자동 정리 일시 중지됨"
+  },
+  "statusReady": {
+    "message": "준비됨 · Gemini 또는 AI Studio를 열어 사용"
+  },
+  "statusNeedsActivate": {
+    "message": "활성화를 눌러 현재 탭에 바로 적용하세요"
+  },
+  "activateTab": {
+    "message": "활성화"
+  },
+  "toggleTitle": {
+    "message": "이미지 워터마크 자동 제거"
+  },
+  "toggleNoteOn": {
+    "message": "Gemini 미리보기·복사·고화질 원본 다운로드 자동 정리"
+  },
+  "toggleNoteOff": {
+    "message": "일시 중지됨 · 새로고침 없이 원본 이미지 복원"
+  },
+  "cleanedOne": {
+    "message": "이미지 $1장 정리됨"
+  },
+  "cleanedMany": {
+    "message": "이미지 $1장 정리됨"
+  },
+  "rateUs": {
+    "message": "유용하셨나요? 별점 남기기 ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "온라인 일괄 제거기"
+  },
+  "linkBatchNote": {
+    "message": "저장된 여러 이미지를 한 번에 정리"
+  },
+  "linkVideoTitle": {
+    "message": "Gemini & Veo 동영상 워터마크 제거"
+  },
+  "linkVideoNote": {
+    "message": "Google Flow 및 Veo MP4 로컬 정리"
+  },
+  "linkPictxTitle": {
+    "message": "복잡한 워터마크 제거 & 4K 업스케일"
+  },
+  "linkPictxNote": {
+    "message": "Pictx Studio에서 AI 정리·배경 제거·고화질 확대"
+  },
+  "openGemini": {
+    "message": "Gemini 열기"
+  },
+  "reportIssue": {
+    "message": "문제 신고"
+  }
+}

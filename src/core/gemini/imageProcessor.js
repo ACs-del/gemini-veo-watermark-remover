@@ -152,7 +152,31 @@ function copyImageData(target, source) {
   target.data.set(source.data)
 }
 
-function processImageWithProfile(imageData, options, profile) {
+function getDownscaledCurrentInfo(width, height, primaryInfo) {
+  if (!primaryInfo || primaryInfo.profile !== 'current' || primaryInfo.tier !== 'small') return null
+  const longSide = Math.max(width, height)
+  if (longSide < 384 || longSide > 1024) return null
+  const scale = longSide / 2048
+  const size = Math.round(96 * scale)
+  const margin = Math.round(192 * scale)
+  if (size < 20 || size === primaryInfo.size) return null
+  if (width < size + margin || height < size + margin) return null
+  return {
+    profile: 'current',
+    tier: 'small',
+    alphaMapKey: `gemini-v2-scaled-${size}`,
+    size,
+    margin,
+    position: {
+      x: width - margin - size,
+      y: height - margin - size,
+      width: size,
+      height: size,
+    },
+  }
+}
+
+function processImageWithInfo(imageData, options, profile, info) {
   const { width, height } = imageData
   const {
     skipDetection = false,
@@ -161,7 +185,6 @@ function processImageWithProfile(imageData, options, profile) {
   } = options
   const useValidation = normalizeAdaptiveMode(adaptiveMode) === 'auto' && !skipDetection && !forcePosition
 
-  const info = getGeminiWatermarkInfo(width, height, profile)
   if (!info) {
     return emptyResult(imageData, 'image_too_small', [profile], profile)
   }
@@ -266,6 +289,55 @@ function processImageWithProfile(imageData, options, profile) {
     decisionTier,
     meta: validationMeta,
   }
+}
+
+function processImageWithProfile(imageData, options, profile) {
+  const primaryInfo = getGeminiWatermarkInfo(imageData.width, imageData.height, profile)
+  const downscaledInfo = (!options.skipDetection && !options.forcePosition)
+    ? getDownscaledCurrentInfo(imageData.width, imageData.height, primaryInfo)
+    : null
+
+  if (!downscaledInfo) {
+    return processImageWithInfo(imageData, options, profile, primaryInfo)
+  }
+
+  // Test primary on a copy first so an imprecise smaller-mask wide match
+  // cannot corrupt pixels before checking the exact downscaled 2048->N mask.
+  const primaryCopy = cloneImageData(imageData)
+  const primaryResult = processImageWithInfo(primaryCopy, options, profile, primaryInfo)
+  if (primaryResult.processed && primaryResult.confidence >= 0.85) {
+    copyImageData(imageData, primaryCopy)
+    primaryResult.imageData = imageData
+    return primaryResult
+  }
+
+  if (
+    !primaryResult.processed
+    && primaryResult.reason !== 'watermark_not_detected'
+    && primaryResult.reason !== 'restoration_rejected'
+  ) {
+    primaryResult.imageData = imageData
+    return primaryResult
+  }
+
+  const downscaledCopy = cloneImageData(imageData)
+  const fallbackResult = processImageWithInfo(downscaledCopy, options, profile, downscaledInfo)
+
+  if (fallbackResult.processed && (!primaryResult.processed || fallbackResult.confidence > primaryResult.confidence)) {
+    copyImageData(imageData, downscaledCopy)
+    fallbackResult.imageData = imageData
+    return fallbackResult
+  }
+
+  if (primaryResult.processed) {
+    copyImageData(imageData, primaryCopy)
+    primaryResult.imageData = imageData
+    return primaryResult
+  }
+
+  const bestFailed = fallbackResult.confidence > primaryResult.confidence ? fallbackResult : primaryResult
+  bestFailed.imageData = imageData
+  return bestFailed
 }
 
 /**

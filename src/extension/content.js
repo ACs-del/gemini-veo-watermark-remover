@@ -192,8 +192,11 @@
     const size = Number(scaled[1]);
     if (size < 1 || size > 512) return null;
     const base = geminiAlphaMapRegistry.get("gemini-v2-96");
+    if (!base) return null;
     const data = resizeAlphaMap(base.data, base.width, base.height, size, size);
-    return { data, width: size, height: size, source: base.source };
+    const computed = { data, width: size, height: size, source: base.source };
+    geminiAlphaMapRegistry.set(key, computed);
+    return computed;
   }
 
   // src/core/gemini/restorationMetrics.js
@@ -218,6 +221,7 @@
     let outerSum = 0;
     let outerSq = 0;
     let outerCount = 0;
+    let outerNearBlack = 0;
     for (let row = -HALO_OUTER_MARGIN; row < position.height + HALO_OUTER_MARGIN; row++) {
       for (let col = -HALO_OUTER_MARGIN; col < position.width + HALO_OUTER_MARGIN; col++) {
         const pixelX = position.x + col;
@@ -226,7 +230,10 @@
           continue;
         }
         const idx = (pixelY * imageData.width + pixelX) * 4;
-        const lum = 0.2126 * imageData.data[idx] + 0.7152 * imageData.data[idx + 1] + 0.0722 * imageData.data[idx + 2];
+        const r = imageData.data[idx];
+        const g = imageData.data[idx + 1];
+        const b = imageData.data[idx + 2];
+        const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         const inside = row >= 0 && col >= 0 && row < position.height && col < position.width;
         const alpha = inside ? alphaMap[row * position.width + col] : 0;
         if (inside && alpha >= HALO_MIN_ALPHA && alpha <= HALO_MAX_ALPHA) {
@@ -239,15 +246,19 @@
           outerSum += lum;
           outerSq += lum * lum;
           outerCount++;
+          if (r <= NEAR_BLACK_THRESHOLD && g <= NEAR_BLACK_THRESHOLD && b <= NEAR_BLACK_THRESHOLD) {
+            outerNearBlack++;
+          }
         }
       }
     }
     const bandMean = bandCount > 0 ? bandSum / bandCount : 0;
     const outerMean = outerCount > 0 ? outerSum / outerCount : 0;
     const outerStd = outerCount > 0 ? Math.sqrt(Math.max(0, outerSq / outerCount - outerMean * outerMean)) : 1;
+    const outerNearBlackRatio = outerCount > 0 ? outerNearBlack / outerCount : 0;
     const deltaLum = bandMean - outerMean;
     const visibility = deltaLum / Math.max(1, outerStd);
-    return { bandCount, outerCount, deltaLum, visibility };
+    return { bandCount, outerCount, deltaLum, visibility, outerMean, outerNearBlackRatio };
   }
   function calculateNearBlackRatio(imageData, position) {
     let nearBlack = 0;
@@ -304,14 +315,16 @@
     const residualNccRatio = preRemovalNcc > 0 ? postNcc / preRemovalNcc : postNcc;
     const haloOk = halo.bandCount >= 8 && halo.visibility >= MIN_HALO_VISIBILITY;
     const residualOk = postNcc < 0.35 || residualNccRatio <= MAX_RESIDUAL_NCC_RATIO;
-    const noDarkHole = nearBlackRatio < 0.35;
+    const nearBlackIncrease = Math.max(0, nearBlackRatio - halo.outerNearBlackRatio);
+    const noDarkHole = nearBlackRatio < 0.35 || nearBlackIncrease < 0.25;
     const valid = haloOk && residualOk && noDarkHole;
     return {
       valid,
       decisionTier: valid ? "validated" : "rejected",
       haloVisibility: halo.visibility,
       residualNccRatio,
-      nearBlackRatio
+      nearBlackRatio,
+      outerNearBlackRatio: halo.outerNearBlackRatio
     };
   }
 
@@ -410,7 +423,30 @@
   function copyImageData(target, source) {
     target.data.set(source.data);
   }
-  function processImageWithProfile(imageData, options, profile) {
+  function getDownscaledCurrentInfo(width, height, primaryInfo) {
+    if (!primaryInfo || primaryInfo.profile !== "current" || primaryInfo.tier !== "small") return null;
+    const longSide = Math.max(width, height);
+    if (longSide < 384 || longSide > 1024) return null;
+    const scale = longSide / 2048;
+    const size = Math.round(96 * scale);
+    const margin = Math.round(192 * scale);
+    if (size < 20 || size === primaryInfo.size) return null;
+    if (width < size + margin || height < size + margin) return null;
+    return {
+      profile: "current",
+      tier: "small",
+      alphaMapKey: `gemini-v2-scaled-${size}`,
+      size,
+      margin,
+      position: {
+        x: width - margin - size,
+        y: height - margin - size,
+        width: size,
+        height: size
+      }
+    };
+  }
+  function processImageWithInfo(imageData, options, profile, info) {
     const { width, height } = imageData;
     const {
       skipDetection = false,
@@ -418,7 +454,6 @@
       adaptiveMode = "auto"
     } = options;
     const useValidation = normalizeAdaptiveMode(adaptiveMode) === "auto" && !skipDetection && !forcePosition;
-    const info = getGeminiWatermarkInfo(width, height, profile);
     if (!info) {
       return emptyResult(imageData, "image_too_small", [profile], profile);
     }
@@ -509,6 +544,39 @@
       meta: validationMeta
     };
   }
+  function processImageWithProfile(imageData, options, profile) {
+    const primaryInfo = getGeminiWatermarkInfo(imageData.width, imageData.height, profile);
+    const downscaledInfo = !options.skipDetection && !options.forcePosition ? getDownscaledCurrentInfo(imageData.width, imageData.height, primaryInfo) : null;
+    if (!downscaledInfo) {
+      return processImageWithInfo(imageData, options, profile, primaryInfo);
+    }
+    const primaryCopy = cloneImageData(imageData);
+    const primaryResult = processImageWithInfo(primaryCopy, options, profile, primaryInfo);
+    if (primaryResult.processed && primaryResult.confidence >= 0.85) {
+      copyImageData(imageData, primaryCopy);
+      primaryResult.imageData = imageData;
+      return primaryResult;
+    }
+    if (!primaryResult.processed && primaryResult.reason !== "watermark_not_detected" && primaryResult.reason !== "restoration_rejected") {
+      primaryResult.imageData = imageData;
+      return primaryResult;
+    }
+    const downscaledCopy = cloneImageData(imageData);
+    const fallbackResult = processImageWithInfo(downscaledCopy, options, profile, downscaledInfo);
+    if (fallbackResult.processed && (!primaryResult.processed || fallbackResult.confidence > primaryResult.confidence)) {
+      copyImageData(imageData, downscaledCopy);
+      fallbackResult.imageData = imageData;
+      return fallbackResult;
+    }
+    if (primaryResult.processed) {
+      copyImageData(imageData, primaryCopy);
+      primaryResult.imageData = imageData;
+      return primaryResult;
+    }
+    const bestFailed = fallbackResult.confidence > primaryResult.confidence ? fallbackResult : primaryResult;
+    bestFailed.imageData = imageData;
+    return bestFailed;
+  }
   function processImage(imageData, options = {}) {
     const profile = options.profile ?? "auto";
     const profilesToTry = getProfilesToTry(profile);
@@ -535,6 +603,150 @@
   // src/shared/pageImages.js
   var GEMINI_IMAGE_HOST = /^https:\/\/[\w.-]+\.googleusercontent\.com\//;
   var GOOGLE_SIZE_SUFFIX = /=([whs]\d+[^/?#]*)(?=([?#]|$))/i;
+  var CARD_CONTAINER = [
+    "generated-image",
+    "generated-image-container",
+    "image-generation-result",
+    ".image-container",
+    ".generated-image",
+    '[role="dialog"]',
+    ".cdk-overlay-pane",
+    ".cdk-overlay-container",
+    "figure"
+  ].join(", ");
+  var TURN_CONTAINER = [
+    "[data-message-id]",
+    "model-response",
+    ".model-response",
+    ".response-container",
+    "article"
+  ].join(", ");
+  var ALL_CONTAINER = `${CARD_CONTAINER}, ${TURN_CONTAINER}`;
+  var DOWNLOAD_LABEL_RE = /\bdownload\b|下载|下載|ダウンロード|다운로드|descargar|herunterladen|t[ée]l[ée]charger|baixar|скачать|scarica|indir|tải|unduh|ดาวน์โหลด|تنزيل|डाउनलोड|завантажити|muat turun|downloaden/i;
+  var COPY_LABEL_RE = /\bcopy\b|复制|複製|コピー|복사|copiar|kopieren|copier|копировать|copia|kopyala|sao chép|salin|คัดลอก|نسخ|कॉपी|скопіювати|kopiëren/i;
+  var IMAGE_LABEL_RE = /\b(image|photo|picture|full\s*size|original)\b|图片|圖像|原图|原圖|完整尺寸|画像|이미지|imagen|bild|imagem|изображение|immagine|görsel|hình ảnh|gambar|รูปภาพ|صورة|छवि|зображення|afbeelding/i;
+  var DOWNLOAD_ICON_RE = /download|save_alt|file_download|arrow_downward/i;
+  var COPY_ICON_RE = /content_copy|file_copy|copy_all/i;
+  var TOAST_STRINGS = {
+    en: {
+      cleaning: "Cleaning full-res image\u2026",
+      saved: "Clean image saved",
+      copied: "Clean image copied",
+      copyFailed: "Copy failed \u2014 try right-click Copy image"
+    },
+    zh: {
+      cleaning: "\u6B63\u5728\u6E05\u7406\u9AD8\u6E05\u539F\u56FE\u6C34\u5370\u2026",
+      saved: "\u5DF2\u4FDD\u5B58\u65E0\u6C34\u5370\u539F\u56FE",
+      copied: "\u5DF2\u590D\u5236\u65E0\u6C34\u5370\u56FE\u7247",
+      copyFailed: "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u53F3\u952E\u590D\u5236\u56FE\u7247"
+    },
+    "zh-tw": {
+      cleaning: "\u6B63\u5728\u6E05\u7406\u9AD8\u89E3\u6790\u539F\u5716\u6D6E\u6C34\u5370\u2026",
+      saved: "\u5DF2\u5132\u5B58\u7121\u6D6E\u6C34\u5370\u539F\u5716",
+      copied: "\u5DF2\u8907\u88FD\u7121\u6D6E\u6C34\u5370\u5716\u7247",
+      copyFailed: "\u8907\u88FD\u5931\u6557\uFF0C\u8ACB\u53F3\u9375\u8907\u88FD\u5716\u7247"
+    },
+    ja: {
+      cleaning: "\u9AD8\u89E3\u50CF\u5EA6\u753B\u50CF\u3092\u30AF\u30EA\u30FC\u30F3\u4E2D\u2026",
+      saved: "\u900F\u304B\u3057\u306A\u3057\u306E\u753B\u50CF\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F",
+      copied: "\u900F\u304B\u3057\u306A\u3057\u306E\u753B\u50CF\u3092\u30B3\u30D4\u30FC\u3057\u307E\u3057\u305F",
+      copyFailed: "\u30B3\u30D4\u30FC\u306B\u5931\u6557\u3057\u307E\u3057\u305F"
+    },
+    ko: {
+      cleaning: "\uACE0\uD574\uC0C1\uB3C4 \uC774\uBBF8\uC9C0 \uC815\uB9AC \uC911\u2026",
+      saved: "\uC6CC\uD130\uB9C8\uD06C \uC5C6\uB294 \uC774\uBBF8\uC9C0\uB97C \uC800\uC7A5\uD588\uC2B5\uB2C8\uB2E4",
+      copied: "\uC6CC\uD130\uB9C8\uD06C \uC5C6\uB294 \uC774\uBBF8\uC9C0\uB97C \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4",
+      copyFailed: "\uBCF5\uC0AC\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4"
+    },
+    es: {
+      cleaning: "Limpiando imagen en alta resoluci\xF3n\u2026",
+      saved: "Imagen limpia guardada",
+      copied: "Imagen limpia copiada",
+      copyFailed: "Error al copiar"
+    },
+    de: {
+      cleaning: "Originalbild wird bereinigt\u2026",
+      saved: "Bereinigtes Bild gespeichert",
+      copied: "Bereinigtes Bild kopiert",
+      copyFailed: "Kopieren fehlgeschlagen"
+    },
+    fr: {
+      cleaning: "Nettoyage de l\u2019image haute r\xE9solution\u2026",
+      saved: "Image nettoy\xE9e enregistr\xE9e",
+      copied: "Image nettoy\xE9e copi\xE9e",
+      copyFailed: "\xC9chec de la copie"
+    },
+    pt: {
+      cleaning: "Limpando imagem em alta resolu\xE7\xE3o\u2026",
+      saved: "Imagem limpa salva",
+      copied: "Imagem limpa copiada",
+      copyFailed: "Falha ao copiar"
+    }
+  };
+  function getToastCopy() {
+    const raw = (typeof navigator !== "undefined" && navigator.language ? navigator.language : "en").toLowerCase();
+    if (raw.startsWith("zh-tw") || raw.startsWith("zh-hk") || raw.startsWith("zh-hant")) return TOAST_STRINGS["zh-tw"];
+    const base = raw.split("-")[0];
+    return TOAST_STRINGS[base] || TOAST_STRINGS.en;
+  }
+  var toastEl = null;
+  var toastTimer = null;
+  function showToast(text, isError = false) {
+    if (typeof document === "undefined" || !document.body) return;
+    if (!toastEl || !toastEl.isConnected) {
+      toastEl = document.createElement("div");
+      toastEl.id = "gvwr-toast";
+      toastEl.setAttribute("role", "status");
+      toastEl.setAttribute("aria-live", "polite");
+      Object.assign(toastEl.style, {
+        position: "fixed",
+        right: "20px",
+        bottom: "20px",
+        zIndex: "2147483647",
+        padding: "9px 14px",
+        borderRadius: "999px",
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+        fontSize: "12.5px",
+        fontWeight: "600",
+        lineHeight: "1.3",
+        color: "#ffffff",
+        background: "rgba(24, 24, 27, 0.92)",
+        boxShadow: "0 8px 24px rgba(0, 0, 0, 0.22)",
+        backdropFilter: "blur(8px)",
+        pointerEvents: "none",
+        opacity: "0",
+        transform: "translateY(6px)",
+        transition: "opacity 160ms ease, transform 160ms ease"
+      });
+      document.body.appendChild(toastEl);
+    }
+    toastEl.style.background = isError ? "rgba(185, 28, 28, 0.94)" : "rgba(24, 24, 27, 0.92)";
+    toastEl.textContent = text;
+    requestAnimationFrame(() => {
+      if (!toastEl) return;
+      toastEl.style.opacity = "1";
+      toastEl.style.transform = "translateY(0)";
+    });
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      if (!toastEl) return;
+      toastEl.style.opacity = "0";
+      toastEl.style.transform = "translateY(6px)";
+    }, 2400);
+  }
+  function makeCleanFilename() {
+    const now = /* @__PURE__ */ new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    return `gemini-clean-${stamp}.png`;
+  }
+  function base64ToBlob(base64, contentType) {
+    const binary = atob(base64);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], { type: contentType || "image/png" });
+  }
   function normalizeOriginalGoogleUrl(rawUrl) {
     if (!rawUrl || !GEMINI_IMAGE_HOST.test(rawUrl)) return rawUrl;
     if (GOOGLE_SIZE_SUFFIX.test(rawUrl)) {
@@ -550,15 +762,20 @@
     }
     if (typeof chrome !== "undefined" && chrome.runtime?.sendMessage) {
       const response = await chrome.runtime.sendMessage({ type: "gvwr-fetch-image", url }).catch(() => null);
-      if (response?.ok && Array.isArray(response.bytes)) {
-        return new Blob([new Uint8Array(response.bytes)], { type: response.contentType || "image/png" });
+      if (response?.ok) {
+        if (typeof response.base64 === "string") {
+          return base64ToBlob(response.base64, response.contentType);
+        }
+        if (Array.isArray(response.bytes)) {
+          return new Blob([new Uint8Array(response.bytes)], { type: response.contentType || "image/png" });
+        }
       }
     }
     return null;
   }
   async function decodeAndCleanUrl(url) {
     const blob = await fetchBlobWithExtensionFallback(url);
-    if (!blob) return null;
+    if (!blob) return { cleaned: null, raw: null };
     const bitmap = await createImageBitmap(blob);
     try {
       const canvas = document.createElement("canvas");
@@ -567,18 +784,53 @@
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(bitmap, 0, 0);
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      if (!processImage(pixels).processed) return null;
+      if (!processImage(pixels).processed) return { cleaned: null, raw: blob };
       ctx.putImageData(pixels, 0, 0);
-      return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      const cleaned = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      return { cleaned, raw: blob };
     } finally {
       bitmap.close();
     }
   }
+  function rectDistance(a, b) {
+    const dx = Math.max(0, Math.max(a.left - b.right, b.left - a.right));
+    const dy = Math.max(0, Math.max(a.top - b.bottom, b.top - a.bottom));
+    return Math.hypot(dx, dy);
+  }
+  function pickNearestEntry(control, entries) {
+    if (entries.length === 1) return entries[0];
+    let parent = control.parentElement;
+    for (let depth = 0; depth < 4 && parent && parent !== document.body; depth++) {
+      const inside = entries.filter(([img]) => parent.contains(img));
+      if (inside.length === 1) return inside[0];
+      parent = parent.parentElement;
+    }
+    const ctrlRect = control.getBoundingClientRect();
+    if (!ctrlRect.width && !ctrlRect.height) return null;
+    let best = null;
+    let bestDist = Infinity;
+    for (const entry of entries) {
+      const imgRect = entry[0].getBoundingClientRect();
+      if (!imgRect.width && !imgRect.height) continue;
+      const dist = rectDistance(ctrlRect, imgRect);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = entry;
+      }
+    }
+    return best;
+  }
+  function getIconHints(control) {
+    const nodes = control.querySelectorAll("mat-icon, [fonticon], [data-mat-icon-name], [data-icon]");
+    if (!nodes.length) return "";
+    return [...nodes].map((el) => el.getAttribute("fonticon") || el.getAttribute("data-mat-icon-name") || el.getAttribute("data-icon") || el.textContent || "").join(" ");
+  }
   function observeGeminiImages({ enabled = true, onCleaned = () => {
   } } = {}) {
     const records = /* @__PURE__ */ new Map();
+    const tracked = /* @__PURE__ */ new Map();
     const pending = /* @__PURE__ */ new WeakMap();
-    const container = "generated-image, generated-image-container, image-generation-result, [data-message-id], model-response, .model-response, .response-container";
+    const inFlightControls = /* @__PURE__ */ new WeakSet();
     function restore(img) {
       const record = records.get(img);
       if (!record) return;
@@ -590,28 +842,83 @@
       records.delete(img);
       URL.revokeObjectURL(record.url);
     }
-    async function resolveFullBlob(record) {
-      if (record.fullBlob) return record.fullBlob;
-      const fullSrc = normalizeOriginalGoogleUrl(record.source);
-      if (fullSrc && fullSrc !== record.source) {
+    function cleanupDisconnected() {
+      for (const img of records.keys()) {
+        if (!img.isConnected) restore(img);
+      }
+      for (const img of tracked.keys()) {
+        if (!img.isConnected) {
+          const entry = tracked.get(img);
+          if (entry?.fullUrl) URL.revokeObjectURL(entry.fullUrl);
+          tracked.delete(img);
+        }
+      }
+    }
+    async function resolveFullBlob(img) {
+      const record = records.get(img);
+      const entry = tracked.get(img);
+      const source = record?.source || entry?.source;
+      if (record?.fullBlob) return { blob: record.fullBlob, url: record.fullUrl, cleaned: true };
+      if (entry?.fullBlob) return { blob: entry.fullBlob, url: entry.fullUrl, cleaned: true };
+      const fullSrc = normalizeOriginalGoogleUrl(source);
+      const shouldFetchFull = Boolean(fullSrc && (fullSrc !== source || !record));
+      if (shouldFetchFull) {
         try {
-          const cleanedFull = await decodeAndCleanUrl(fullSrc);
-          if (cleanedFull) {
-            record.fullBlob = cleanedFull;
-            record.fullUrl = URL.createObjectURL(cleanedFull);
-            return cleanedFull;
+          const { cleaned, raw } = await decodeAndCleanUrl(fullSrc);
+          if (cleaned) {
+            const fullUrl = URL.createObjectURL(cleaned);
+            if (record) {
+              record.fullBlob = cleaned;
+              record.fullUrl = fullUrl;
+            } else if (entry) {
+              entry.fullBlob = cleaned;
+              entry.fullUrl = fullUrl;
+              onCleaned();
+            }
+            return { blob: cleaned, url: fullUrl, cleaned: true };
+          }
+          if (!record && raw) {
+            return { blob: raw, url: URL.createObjectURL(raw), cleaned: false, temporaryUrl: true };
           }
         } catch {
         }
       }
-      return record.blob;
+      if (record?.blob) return { blob: record.blob, url: record.url, cleaned: true };
+      if (source) {
+        const raw = await fetchBlobWithExtensionFallback(source).catch(() => null);
+        if (raw) return { blob: raw, url: URL.createObjectURL(raw), cleaned: false, temporaryUrl: true };
+      }
+      return null;
+    }
+    function findTargetImage(control) {
+      const allEntries = /* @__PURE__ */ new Map();
+      for (const [img, entry] of tracked.entries()) allEntries.set(img, entry);
+      for (const [img, record] of records.entries()) allEntries.set(img, record);
+      const entries = [...allEntries.entries()];
+      if (!entries.length) return null;
+      if (control.href) {
+        const exact = entries.find(([, data]) => [data.source, data.src, data.url].includes(control.href));
+        if (exact) return exact[0];
+      }
+      const cardScope = control.closest(CARD_CONTAINER);
+      if (cardScope) {
+        const inCard = entries.filter(([img]) => cardScope.contains(img));
+        if (inCard.length) return pickNearestEntry(control, inCard)?.[0] || null;
+      }
+      const turnScope = control.closest(TURN_CONTAINER);
+      if (turnScope) {
+        const inTurn = entries.filter(([img]) => turnScope.contains(img));
+        if (inTurn.length) return pickNearestEntry(control, inTurn)?.[0] || null;
+      }
+      return null;
     }
     async function inspect(img) {
       if (!enabled || !img.isConnected || !img.complete || Math.min(img.naturalWidth, img.naturalHeight) < 128) return;
       const src = img.currentSrc || img.src;
       if (records.get(img)?.url === img.src || pending.get(img) === src) return;
       restore(img);
-      if (!img.closest(container) && !GEMINI_IMAGE_HOST.test(src)) return;
+      if (!img.closest(ALL_CONTAINER) && !GEMINI_IMAGE_HOST.test(src)) return;
+      tracked.set(img, { source: src, src: img.src });
       pending.set(img, src);
       try {
         const canvas = document.createElement("canvas");
@@ -662,40 +969,74 @@
         if (change.type === "attributes") inspect(change.target);
         for (const node of change.addedNodes) scan(node);
       }
-      for (const img of records.keys()) if (!img.isConnected) restore(img);
+      cleanupDisconnected();
     }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src", "srcset"] });
     document.addEventListener("click", (event) => {
-      const control = event.target.closest?.('a, button, [role="button"]');
-      if (!enabled || !control) return;
-      const scope = control.closest(container);
-      const images = [...records.entries()].filter(([img, record2]) => control.href ? [record2.source, record2.src, record2.url].includes(control.href) : scope?.contains(img));
-      if (images.length !== 1) return;
-      const record = images[0][1];
-      if (control instanceof HTMLAnchorElement) {
-        if (control.hasAttribute("download")) control.href = record.fullUrl || record.url;
+      const control = event.target?.closest?.('a, button, [role="button"]');
+      if (!enabled || !control || control.dataset.gvwrSynthetic === "1") return;
+      const targetImg = findTargetImage(control);
+      if (!targetImg) return;
+      const label = [
+        control.ariaLabel,
+        control.title,
+        control.dataset.testid,
+        control.getAttribute("mattooltip"),
+        control.textContent
+      ].filter(Boolean).join(" ");
+      const iconHints = getIconHints(control);
+      const inImageCard = Boolean(control.closest(CARD_CONTAINER));
+      const isDownloadAnchor = control instanceof HTMLAnchorElement && control.hasAttribute("download");
+      const isDownload = isDownloadAnchor || DOWNLOAD_LABEL_RE.test(label) || DOWNLOAD_ICON_RE.test(iconHints);
+      const isCopy = !isDownload && (COPY_LABEL_RE.test(label) || COPY_ICON_RE.test(iconHints));
+      if (!isDownload && !isCopy) return;
+      if (!inImageCard && !isDownloadAnchor && !IMAGE_LABEL_RE.test(label)) return;
+      if (inFlightControls.has(control)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
         return;
       }
-      const label = [control.ariaLabel, control.title, control.dataset.testid, control.textContent].filter(Boolean).join(" ");
-      if (!/image|图片|圖像|画像|imagen|bild/i.test(label) && !control.closest("generated-image, generated-image-container")) return;
-      if (/download|下载|下載|ダウンロード|descargar|herunterladen/i.test(label)) {
+      const toast = getToastCopy();
+      const existingRecord = records.get(targetImg);
+      const needsFetch = !(existingRecord?.fullBlob || tracked.get(targetImg)?.fullBlob);
+      if (isDownload) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        resolveFullBlob(record).then((bestBlob) => {
-          const href = bestBlob === record.fullBlob && record.fullUrl ? record.fullUrl : record.url;
+        inFlightControls.add(control);
+        if (needsFetch) showToast(toast.cleaning);
+        resolveFullBlob(targetImg).then((res) => {
+          if (!res?.url) return;
           const link = document.createElement("a");
-          link.href = href;
-          link.download = "gemini-clean.png";
+          link.dataset.gvwrSynthetic = "1";
+          link.href = res.url;
+          link.download = makeCleanFilename();
           link.click();
-        }).catch(() => {
-          const link = document.createElement("a");
-          link.href = record.url;
-          link.download = "gemini-clean.png";
-          link.click();
+          showToast(toast.saved);
+          if (res.temporaryUrl) setTimeout(() => URL.revokeObjectURL(res.url), 1e4);
+        }).catch(console.warn).finally(() => {
+          inFlightControls.delete(control);
         });
-      } else if (/copy|复制|複製|コピー|copiar|kopieren/i.test(label) && navigator.clipboard?.write) {
+      } else if (isCopy && navigator.clipboard?.write) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        resolveFullBlob(record).then((bestBlob) => navigator.clipboard.write([new ClipboardItem({ "image/png": bestBlob })])).catch(console.warn);
+        inFlightControls.add(control);
+        if (needsFetch) showToast(toast.cleaning);
+        const blobPromise = resolveFullBlob(targetImg).then((res) => {
+          if (!res?.blob) throw new Error("Image unavailable");
+          return res.blob;
+        });
+        const writePromise = (() => {
+          try {
+            return navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]);
+          } catch {
+            return blobPromise.then((blob) => navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]));
+          }
+        })();
+        writePromise.then(() => showToast(toast.copied)).catch((err) => {
+          console.warn("Gemini clean copy failed:", err);
+          showToast(toast.copyFailed, true);
+        }).finally(() => {
+          inFlightControls.delete(control);
+        });
       }
     }, true);
     scan(document);
@@ -707,13 +1048,30 @@
   }
 
   // src/shared/extension-entry.js
-  var toggle = observeGeminiImages({
-    enabled: false,
-    onCleaned: () => chrome.runtime.sendMessage({ type: "gvwr-image-cleaned" }).catch(() => {
-    })
-  });
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.gvwrEnabled) toggle(changes.gvwrEnabled.newValue);
-  });
-  chrome.storage.local.get({ gvwrEnabled: true }).then((state) => toggle(state.gvwrEnabled));
+  if (!window.__gvwrExtensionLoaded) {
+    let applyEnabled = function(value) {
+      currentEnabled = value !== false;
+      toggle(currentEnabled);
+    };
+    window.__gvwrExtensionLoaded = true;
+    let currentEnabled = true;
+    let pageCleanedCount = 0;
+    const toggle = observeGeminiImages({
+      enabled: false,
+      onCleaned: () => {
+        pageCleanedCount += 1;
+        chrome.runtime.sendMessage({ type: "gvwr-image-cleaned" }).catch(() => {
+        });
+      }
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === "local" && changes.gvwrEnabled) applyEnabled(changes.gvwrEnabled.newValue);
+    });
+    chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (message?.type === "gvwr-ping") {
+        sendResponse({ ok: true, enabled: currentEnabled, pageCleaned: pageCleanedCount });
+      }
+    });
+    chrome.storage.local.get({ gvwrEnabled: true }).then((state) => applyEnabled(state.gvwrEnabled));
+  }
 })();

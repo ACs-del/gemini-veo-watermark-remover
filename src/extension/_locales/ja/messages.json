@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Gemini 透かし除去 — by Pictx"
+  },
+  "extDescription": {
+    "message": "Gemini 生成画像の角にある可視透かしをローカルで自動除去。プレビュー・コピー・高解像度保存に対応。アップロード不要。"
+  },
+  "brandTitle": {
+    "message": "Gemini 透かし除去"
+  },
+  "brandSubtitle": {
+    "message": "by Pictx · 100% ローカル処理・送信なし"
+  },
+  "statusActiveOnTab": {
+    "message": "このタブで動作中"
+  },
+  "statusPausedOnTab": {
+    "message": "この Gemini タブで一時停止中"
+  },
+  "statusPaused": {
+    "message": "自動クリーニング一時停止中"
+  },
+  "statusReady": {
+    "message": "準備完了 · Gemini または AI Studio を開いて使用"
+  },
+  "statusNeedsActivate": {
+    "message": "「有効化」を押すと開いているタブをすぐ処理します"
+  },
+  "activateTab": {
+    "message": "有効化"
+  },
+  "toggleTitle": {
+    "message": "画像の透かしを自動除去"
+  },
+  "toggleNoteOn": {
+    "message": "Gemini のプレビュー・コピー・原寸ダウンロードに対応"
+  },
+  "toggleNoteOff": {
+    "message": "一時停止中 · リロードせず元の画像に戻しました"
+  },
+  "cleanedOne": {
+    "message": "$1 枚の画像を処理済み"
+  },
+  "cleanedMany": {
+    "message": "$1 枚の画像を処理済み"
+  },
+  "rateUs": {
+    "message": "便利でしたか？評価する ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "オンライン一括除去ツール"
+  },
+  "linkBatchNote": {
+    "message": "保存済みの複数画像をまとめて処理"
+  },
+  "linkVideoTitle": {
+    "message": "Gemini & Veo 動画の透かし除去"
+  },
+  "linkVideoNote": {
+    "message": "Google Flow・Veo MP4 動画をローカル処理"
+  },
+  "linkPictxTitle": {
+    "message": "複雑な透かし除去 & 4K 高画質化"
+  },
+  "linkPictxNote": {
+    "message": "Pictx Studio で AI 除去・背景透過・拡大"
+  },
+  "openGemini": {
+    "message": "Gemini を開く"
+  },
+  "reportIssue": {
+    "message": "不具合を報告"
+  }
+}

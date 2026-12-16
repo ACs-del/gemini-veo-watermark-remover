@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Removedor de marca d’água Gemini — Pictx"
+  },
+  "extDescription": {
+    "message": "Remove localmente marcas d’água visíveis do Gemini em prévias, cópias e downloads em alta resolução. Zero uploads."
+  },
+  "brandTitle": {
+    "message": "Gemini Watermark Remover"
+  },
+  "brandSubtitle": {
+    "message": "Por Pictx · 100% local, zero uploads"
+  },
+  "statusActiveOnTab": {
+    "message": "Ativo nesta aba"
+  },
+  "statusPausedOnTab": {
+    "message": "Pausado nesta aba do Gemini"
+  },
+  "statusPaused": {
+    "message": "Limpeza pausada"
+  },
+  "statusReady": {
+    "message": "Pronto · Abra o Gemini ou AI Studio"
+  },
+  "statusNeedsActivate": {
+    "message": "Clique em Ativar para limpar esta aba aberta"
+  },
+  "activateTab": {
+    "message": "Ativar"
+  },
+  "toggleTitle": {
+    "message": "Limpeza automática de imagens"
+  },
+  "toggleNoteOn": {
+    "message": "Limpa prévias, cópias e downloads em resolução total"
+  },
+  "toggleNoteOff": {
+    "message": "Pausado · Imagens restauradas sem recarregar"
+  },
+  "cleanedOne": {
+    "message": "$1 imagem limpa"
+  },
+  "cleanedMany": {
+    "message": "$1 imagens limpas"
+  },
+  "rateUs": {
+    "message": "Curtindo? Avalie-nos ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "Limpador em lote online"
+  },
+  "linkBatchNote": {
+    "message": "Ideal para várias fotos já salvas"
+  },
+  "linkVideoTitle": {
+    "message": "Remover marca d’água de vídeo Veo"
+  },
+  "linkVideoNote": {
+    "message": "Limpe vídeos MP4 do Google Flow e Veo localmente"
+  },
+  "linkPictxTitle": {
+    "message": "Remover qualquer marca e melhorar em 4K"
+  },
+  "linkPictxNote": {
+    "message": "Limpeza com IA, recorte e 4K no Pictx Studio"
+  },
+  "openGemini": {
+    "message": "Abrir Gemini"
+  },
+  "reportIssue": {
+    "message": "Relatar problema"
+  }
+}

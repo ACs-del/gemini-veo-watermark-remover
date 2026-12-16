@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Gemini Watermark Remover — by Pictx"
+  },
+  "extDescription": {
+    "message": "Clean visible Gemini corner watermarks locally in previews, copies & full-res downloads using reverse alpha blending. Zero uploads."
+  },
+  "brandTitle": {
+    "message": "Gemini Watermark Remover"
+  },
+  "brandSubtitle": {
+    "message": "By Pictx · 100% local, zero uploads"
+  },
+  "statusActiveOnTab": {
+    "message": "Active on this tab"
+  },
+  "statusPausedOnTab": {
+    "message": "Paused on this Gemini tab"
+  },
+  "statusPaused": {
+    "message": "Cleanup paused"
+  },
+  "statusReady": {
+    "message": "Ready · Open Gemini or AI Studio"
+  },
+  "statusNeedsActivate": {
+    "message": "Click Activate to clean this open tab"
+  },
+  "activateTab": {
+    "message": "Activate"
+  },
+  "toggleTitle": {
+    "message": "Automatic image cleanup"
+  },
+  "toggleNoteOn": {
+    "message": "Cleans previews, copies & full-res downloads on Gemini"
+  },
+  "toggleNoteOff": {
+    "message": "Paused · Original images restored without reloading"
+  },
+  "cleanedOne": {
+    "message": "$1 image cleaned"
+  },
+  "cleanedMany": {
+    "message": "$1 images cleaned"
+  },
+  "rateUs": {
+    "message": "Enjoying it? Rate us ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "Online batch cleaner"
+  },
+  "linkBatchNote": {
+    "message": "Best for cleaning multiple saved photos"
+  },
+  "linkVideoTitle": {
+    "message": "Remove Gemini & Veo video watermark"
+  },
+  "linkVideoNote": {
+    "message": "Clean Google Flow & Veo MP4 clips locally"
+  },
+  "linkPictxTitle": {
+    "message": "Remove any watermark & 4K enhance"
+  },
+  "linkPictxNote": {
+    "message": "AI cleanup, cutout & upscale in Pictx Studio"
+  },
+  "openGemini": {
+    "message": "Open Gemini"
+  },
+  "reportIssue": {
+    "message": "Report an issue"
+  }
+}

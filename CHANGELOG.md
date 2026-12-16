@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.1
+
+- **Instant install activation**: Auto-injects the content script into already-open Gemini and AI Studio tabs on install/update (`chrome.runtime.onInstalled` + `scripting`), plus live tab status indicator in the popup.
+- **Zero-reload toggle**: Turning cleanup on/off now cleans or restores images in place without reloading the Gemini tab or wiping unsaved prompts.
+- **Fix dark-corner false rejections**: Compare restored near-black ratio against the surrounding outer ring so night scenes, dark UI mockups, and studio-black corners clean reliably.
+- **Fix half-scale preview detection**: Add 2048→N scaled V2 fallback (e.g. `1024×1024` preview of a `2048×2048` image) and still intercept `=s0` downloads even when a thumbnail preview wasn't pre-cleaned.
+- **Fix click interception gaps**: Support fullscreen lightbox overlays (`cdk-overlay-container`), multi-image turns, 20+ UI languages, and Material icon matching (`download` / `content_copy`).
+- **Better feedback & large-image reliability**: Base64 background IPC transfer (handles 40MB+ 4K PNGs without hitting Chrome's 64 MiB message limit), subtle on-page status toasts, duplicate-click guard, gesture-safe async `ClipboardItem`, and timestamped filenames (`gemini-clean-YYYYMMDD-HHmmss.png`).
+- **9-locale extension i18n**: Added `_locales` support for `en`, `zh_CN`, `zh_TW`, `ja`, `ko`, `es`, `de`, `fr`, and `pt_BR`.
+
+## 0.4.0
+
+- Redesigned Chrome extension popup UI with local cleaned counter, gentle rating prompt, and quick links to batch/video/Pictx tools.
+- Added CORS-free `=s0` full-resolution image fetch via background service worker and `business.gemini.google` support.
+
 ## 0.3.2
 
 - Use the website’s double-star icon in the Chrome toolbar, store listing, and popup.

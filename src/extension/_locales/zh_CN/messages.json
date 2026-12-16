@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Gemini 图片去水印 — Pictx 出品"
+  },
+  "extDescription": {
+    "message": "本地自动去除 Gemini 图片右下角可见水印，支持预览、复制与原图下载。纯离线反混合还原，零上传。"
+  },
+  "brandTitle": {
+    "message": "Gemini 图片去水印"
+  },
+  "brandSubtitle": {
+    "message": "Pictx 出品 · 100% 本地处理，零上传"
+  },
+  "statusActiveOnTab": {
+    "message": "已在当前标签页生效"
+  },
+  "statusPausedOnTab": {
+    "message": "当前 Gemini 标签页已暂停"
+  },
+  "statusPaused": {
+    "message": "自动清理已暂停"
+  },
+  "statusReady": {
+    "message": "已就绪 · 打开 Gemini 或 AI Studio 即可使用"
+  },
+  "statusNeedsActivate": {
+    "message": "点击启用以立即清理当前已打开的标签页"
+  },
+  "activateTab": {
+    "message": "立即启用"
+  },
+  "toggleTitle": {
+    "message": "自动去除图片水印"
+  },
+  "toggleNoteOn": {
+    "message": "自动清理 Gemini 预览、复制与原图下载"
+  },
+  "toggleNoteOff": {
+    "message": "已暂停 · 页面图片已无刷新恢复原样"
+  },
+  "cleanedOne": {
+    "message": "已清理 $1 张图片"
+  },
+  "cleanedMany": {
+    "message": "已清理 $1 张图片"
+  },
+  "rateUs": {
+    "message": "好用？给个五星好评 ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "在线批量去水印"
+  },
+  "linkBatchNote": {
+    "message": "适合批量处理本地已保存的图片"
+  },
+  "linkVideoTitle": {
+    "message": "Gemini 与 Veo 视频去水印"
+  },
+  "linkVideoNote": {
+    "message": "本地清理 Google Flow 与 Veo MP4 视频"
+  },
+  "linkPictxTitle": {
+    "message": "AI 复杂去水印与 4K 超清"
+  },
+  "linkPictxNote": {
+    "message": "在 Pictx Studio 体验智能去水印、抠图与放大"
+  },
+  "openGemini": {
+    "message": "打开 Gemini"
+  },
+  "reportIssue": {
+    "message": "问题反馈"
+  }
+}

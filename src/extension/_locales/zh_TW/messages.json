@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Gemini 圖片去浮水印 — Pictx 出品"
+  },
+  "extDescription": {
+    "message": "本機自動去除 Gemini 圖片右下角可見浮水印，支援預覽、複製與原圖下載。完全離線還原，零上傳。"
+  },
+  "brandTitle": {
+    "message": "Gemini 圖片去浮水印"
+  },
+  "brandSubtitle": {
+    "message": "Pictx 出品 · 100% 本機處理，零上傳"
+  },
+  "statusActiveOnTab": {
+    "message": "已在目前分頁啟用"
+  },
+  "statusPausedOnTab": {
+    "message": "目前 Gemini 分頁已暫停"
+  },
+  "statusPaused": {
+    "message": "自動清理已暫停"
+  },
+  "statusReady": {
+    "message": "已就緒 · 開啟 Gemini 或 AI Studio 即可使用"
+  },
+  "statusNeedsActivate": {
+    "message": "點擊啟用以立即清理目前分頁"
+  },
+  "activateTab": {
+    "message": "立即啟用"
+  },
+  "toggleTitle": {
+    "message": "自動去除圖片浮水印"
+  },
+  "toggleNoteOn": {
+    "message": "自動清理 Gemini 預覽、複製與高解析原圖下載"
+  },
+  "toggleNoteOff": {
+    "message": "已暫停 · 頁面圖片已無需重整恢復原樣"
+  },
+  "cleanedOne": {
+    "message": "已清理 $1 張圖片"
+  },
+  "cleanedMany": {
+    "message": "已清理 $1 張圖片"
+  },
+  "rateUs": {
+    "message": "好用嗎？給我們五星評價 ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "線上批次去浮水印"
+  },
+  "linkBatchNote": {
+    "message": "適合批次處理本機已儲存的圖片"
+  },
+  "linkVideoTitle": {
+    "message": "Gemini 與 Veo 影片去浮水印"
+  },
+  "linkVideoNote": {
+    "message": "本機清理 Google Flow 與 Veo MP4 影片"
+  },
+  "linkPictxTitle": {
+    "message": "AI 複雜去浮水印與 4K 畫質增強"
+  },
+  "linkPictxNote": {
+    "message": "在 Pictx Studio 體驗智慧去浮水印、去背與放大"
+  },
+  "openGemini": {
+    "message": "開啟 Gemini"
+  },
+  "reportIssue": {
+    "message": "回報問題"
+  }
+}

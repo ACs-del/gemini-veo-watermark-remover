@@ -34,7 +34,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 4px 14px;
+  padding: 0 4px 12px;
 }
 
 .logo-wrap {
@@ -72,6 +72,85 @@ body {
   color: var(--muted);
 }
 
+.tab-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--muted);
+}
+
+.tab-status--active {
+  border-color: rgba(22, 163, 74, 0.22);
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.tab-status--paused {
+  border-color: rgba(113, 113, 122, 0.18);
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.tab-status--warn {
+  border-color: rgba(217, 119, 6, 0.28);
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: #9ca3af;
+}
+
+.tab-status--active .tab-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.tab-status--paused .tab-dot {
+  background: #a1a1aa;
+}
+
+.tab-status--warn .tab-dot {
+  background: #d97706;
+}
+
+.tab-status-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.activate-btn {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 7px;
+  padding: 4px 9px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.activate-btn:hover {
+  background: var(--accent-pressed);
+}
+
+.activate-btn[hidden] {
+  display: none;
+}
+
 .setting-group {
   display: flex;
   align-items: center;
@@ -81,6 +160,21 @@ body {
   border-radius: 12px;
   background: var(--panel);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.setting-group.is-paused {
+  background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+.setting-group.is-paused .feature-icon-toggle {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.setting-group.is-paused .setting-title {
+  color: var(--muted);
 }
 
 .setting-text {
@@ -274,6 +368,7 @@ button:focus-visible {
 .feature-icon-toggle {
   width: 36px;
   height: 36px;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .feature-icon svg {

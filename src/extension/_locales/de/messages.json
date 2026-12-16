@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Gemini Wasserzeichen-Entferner — by Pictx"
+  },
+  "extDescription": {
+    "message": "Entfernt sichtbare Gemini-Wasserzeichen lokal in Vorschauen, Kopien und Downloads in voller Auflösung. Ohne Uploads."
+  },
+  "brandTitle": {
+    "message": "Gemini Watermark Remover"
+  },
+  "brandSubtitle": {
+    "message": "Von Pictx · 100 % lokal, keine Uploads"
+  },
+  "statusActiveOnTab": {
+    "message": "In diesem Tab aktiv"
+  },
+  "statusPausedOnTab": {
+    "message": "In diesem Gemini-Tab pausiert"
+  },
+  "statusPaused": {
+    "message": "Bereinigung pausiert"
+  },
+  "statusReady": {
+    "message": "Bereit · Gemini oder AI Studio öffnen"
+  },
+  "statusNeedsActivate": {
+    "message": "Klicke Aktivieren für diesen offenen Tab"
+  },
+  "activateTab": {
+    "message": "Aktivieren"
+  },
+  "toggleTitle": {
+    "message": "Automatische Bildbereinigung"
+  },
+  "toggleNoteOn": {
+    "message": "Bereinigt Vorschauen, Kopien & Original-Downloads"
+  },
+  "toggleNoteOff": {
+    "message": "Pausiert · Originalbilder ohne Neuladen wiederhergestellt"
+  },
+  "cleanedOne": {
+    "message": "$1 Bild bereinigt"
+  },
+  "cleanedMany": {
+    "message": "$1 Bilder bereinigt"
+  },
+  "rateUs": {
+    "message": "Gefällt es dir? Bewerte uns ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "Online-Stapelbereinigung"
+  },
+  "linkBatchNote": {
+    "message": "Ideal für mehrere gespeicherte Fotos"
+  },
+  "linkVideoTitle": {
+    "message": "Gemini- & Veo-Video-Wasserzeichen entfernen"
+  },
+  "linkVideoNote": {
+    "message": "Google Flow & Veo MP4-Clips lokal bereinigen"
+  },
+  "linkPictxTitle": {
+    "message": "Jedes Wasserzeichen entfernen & 4K-Upscale"
+  },
+  "linkPictxNote": {
+    "message": "KI-Bereinigung, Freistellen & 4K in Pictx Studio"
+  },
+  "openGemini": {
+    "message": "Gemini öffnen"
+  },
+  "reportIssue": {
+    "message": "Problem melden"
+  }
+}

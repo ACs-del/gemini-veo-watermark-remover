@@ -4,6 +4,11 @@
 let pendingCount = Promise.resolve();
 
 const ALLOWED_IMAGE_HOST = /(?:^|\.)googleusercontent\.com$|^(?:(?:business\.)?gemini|aistudio)\.google\.com$/i;
+const GEMINI_TAB_URLS = [
+  'https://gemini.google.com/*',
+  'https://business.gemini.google/*',
+  'https://aistudio.google.com/*',
+];
 
 async function incrementCount() {
   const { gvwrTotalCleaned } = await chrome.storage.local.get({ gvwrTotalCleaned: 0 });
@@ -19,6 +24,15 @@ function isAllowedImageUrl(rawUrl) {
   }
 }
 
+function uint8ToBase64(bytes) {
+  const chunkSize = 0x8000;
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    parts.push(String.fromCharCode(...bytes.subarray(i, i + chunkSize)));
+  }
+  return btoa(parts.join(''));
+}
+
 async function fetchImageBytes(url) {
   if (!isAllowedImageUrl(url)) {
     return { ok: false, error: 'Unsupported image origin' };
@@ -31,9 +45,31 @@ async function fetchImageBytes(url) {
   return {
     ok: true,
     contentType: response.headers.get('content-type') || 'image/png',
-    bytes: Array.from(new Uint8Array(buffer)),
+    base64: uint8ToBase64(new Uint8Array(buffer)),
   };
 }
+
+async function injectIntoOpenGeminiTabs() {
+  if (!chrome.tabs?.query || !chrome.scripting?.executeScript) return;
+  try {
+    const tabs = await chrome.tabs.query({ url: GEMINI_TAB_URLS });
+    await Promise.all(
+      tabs
+        .filter(tab => typeof tab.id === 'number')
+        .map(tab =>
+          chrome.scripting
+            .executeScript({ target: { tabId: tab.id }, files: ['content.js'] })
+            .catch(() => {}),
+        ),
+    );
+  } catch {
+    // Ignore restricted/discarded tabs.
+  }
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  injectIntoOpenGeminiTabs();
+});
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || typeof message.type !== 'string') return;

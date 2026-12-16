@@ -1,0 +1,74 @@
+{
+  "extName": {
+    "message": "Suppresseur de filigrane Gemini — by Pictx"
+  },
+  "extDescription": {
+    "message": "Supprime localement les filigranes visibles de Gemini dans les aperçus, copies et téléchargements haute résolution. Zéro envoi."
+  },
+  "brandTitle": {
+    "message": "Gemini Watermark Remover"
+  },
+  "brandSubtitle": {
+    "message": "Par Pictx · 100 % local, zéro envoi"
+  },
+  "statusActiveOnTab": {
+    "message": "Actif sur cet onglet"
+  },
+  "statusPausedOnTab": {
+    "message": "En pause sur cet onglet Gemini"
+  },
+  "statusPaused": {
+    "message": "Nettoyage en pause"
+  },
+  "statusReady": {
+    "message": "Prêt · Ouvrez Gemini ou AI Studio"
+  },
+  "statusNeedsActivate": {
+    "message": "Cliquez sur Activer pour nettoyer cet onglet"
+  },
+  "activateTab": {
+    "message": "Activer"
+  },
+  "toggleTitle": {
+    "message": "Nettoyage automatique des images"
+  },
+  "toggleNoteOn": {
+    "message": "Nettoie aperçus, copies et téléchargements originaux"
+  },
+  "toggleNoteOff": {
+    "message": "En pause · Images restaurées sans recharger"
+  },
+  "cleanedOne": {
+    "message": "$1 image nettoyée"
+  },
+  "cleanedMany": {
+    "message": "$1 images nettoyées"
+  },
+  "rateUs": {
+    "message": "Utile ? Notez-nous ★★★★★"
+  },
+  "linkBatchTitle": {
+    "message": "Nettoyeur en lot en ligne"
+  },
+  "linkBatchNote": {
+    "message": "Idéal pour nettoyer plusieurs photos enregistrées"
+  },
+  "linkVideoTitle": {
+    "message": "Supprimer le filigrane vidéo Gemini & Veo"
+  },
+  "linkVideoNote": {
+    "message": "Nettoyez vos vidéos MP4 Google Flow & Veo en local"
+  },
+  "linkPictxTitle": {
+    "message": "Supprimer tout filigrane & améliorer en 4K"
+  },
+  "linkPictxNote": {
+    "message": "Nettoyage IA, détourage et 4K dans Pictx Studio"
+  },
+  "openGemini": {
+    "message": "Ouvrir Gemini"
+  },
+  "reportIssue": {
+    "message": "Signaler un bug"
+  }
+}

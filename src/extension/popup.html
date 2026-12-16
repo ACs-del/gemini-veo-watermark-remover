@@ -14,12 +14,18 @@
         <img src="icons/brand.svg" width="22" height="22" alt="">
       </span>
       <span class="brand-copy">
-        <span class="brand-name">Gemini Watermark Remover</span>
-        <span class="brand-note">By Pictx · 100% local, zero uploads</span>
+        <span class="brand-name" data-i18n="brandTitle">Gemini Watermark Remover</span>
+        <span class="brand-note" data-i18n="brandSubtitle">By Pictx · 100% local, zero uploads</span>
       </span>
     </header>
 
-    <section class="setting-group" aria-labelledby="cleanup-label">
+    <div id="tab-status" class="tab-status tab-status--idle" role="status">
+      <span class="tab-dot" aria-hidden="true"></span>
+      <span id="tab-status-text" class="tab-status-text" data-i18n="statusReady">Ready · Open Gemini or AI Studio</span>
+      <button id="activate-tab" class="activate-btn" type="button" hidden data-i18n="activateTab">Activate</button>
+    </div>
+
+    <section id="setting-group" class="setting-group" aria-labelledby="cleanup-label">
       <span class="feature-icon feature-icon-toggle" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <rect x="3" y="7" width="18" height="10" rx="5" />
@@ -27,8 +33,8 @@
         </svg>
       </span>
       <div class="setting-text">
-        <div id="cleanup-label" class="setting-title">Automatic image cleanup</div>
-        <div class="setting-note">Turn off if Gemini feels slow or behaves unexpectedly</div>
+        <div id="cleanup-label" class="setting-title" data-i18n="toggleTitle">Automatic image cleanup</div>
+        <div id="cleanup-note" class="setting-note" data-i18n="toggleNoteOn">Cleans previews, copies &amp; full-res downloads on Gemini</div>
       </div>
       <label class="switch" aria-label="Automatic image cleanup">
         <input id="cleanup" type="checkbox" role="switch" aria-labelledby="cleanup-label" disabled>
@@ -44,6 +50,7 @@
           href="https://chromewebstore.google.com/detail/gemini-watermark-remover/bbjcijbeehiiaakdlokanflmoloioige/reviews"
           target="_blank"
           rel="noopener"
+          data-i18n="rateUs"
         >
           Enjoying it? Rate us ★★★★★
         </a>
@@ -66,8 +73,8 @@
           </svg>
         </span>
         <span class="link-copy">
-          <span class="link-title">Online batch cleaner</span>
-          <span class="link-note">Best for cleaning multiple saved photos</span>
+          <span class="link-title" data-i18n="linkBatchTitle">Online batch cleaner</span>
+          <span class="link-note" data-i18n="linkBatchNote">Best for cleaning multiple saved photos</span>
         </span>
         <span class="chevron" aria-hidden="true">
           <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
@@ -87,8 +94,8 @@
           </svg>
         </span>
         <span class="link-copy">
-          <span class="link-title">Remove Gemini &amp; Veo video watermark</span>
-          <span class="link-note">Clean Google Flow &amp; Veo MP4 clips locally</span>
+          <span class="link-title" data-i18n="linkVideoTitle">Remove Gemini &amp; Veo video watermark</span>
+          <span class="link-note" data-i18n="linkVideoNote">Clean Google Flow &amp; Veo MP4 clips locally</span>
         </span>
         <span class="chevron" aria-hidden="true">
           <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
@@ -108,8 +115,8 @@
           </svg>
         </span>
         <span class="link-copy">
-          <span class="link-title">Remove any watermark &amp; 4K enhance</span>
-          <span class="link-note">AI cleanup, cutout &amp; upscale in Pictx Studio</span>
+          <span class="link-title" data-i18n="linkPictxTitle">Remove any watermark &amp; 4K enhance</span>
+          <span class="link-note" data-i18n="linkPictxNote">AI cleanup, cutout &amp; upscale in Pictx Studio</span>
         </span>
         <span class="chevron" aria-hidden="true">
           <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
@@ -120,13 +127,14 @@
     <footer class="footer">
       <div class="footer-links">
         <a href="https://gemini.google.com/app" target="_blank" rel="noopener">
-          Open Gemini <span aria-hidden="true">↗</span>
+          <span data-i18n="openGemini">Open Gemini</span> <span aria-hidden="true">↗</span>
         </a>
         <a
           class="feedback-link"
           href="https://github.com/ACs-del/gemini-veo-watermark-remover/issues"
           target="_blank"
           rel="noopener"
+          data-i18n="reportIssue"
         >
           Report an issue
         </a>

@@ -34,6 +34,7 @@ export function assessAlphaBandHalo(imageData, position, alphaMap) {
   let outerSum = 0
   let outerSq = 0
   let outerCount = 0
+  let outerNearBlack = 0
 
   for (let row = -HALO_OUTER_MARGIN; row < position.height + HALO_OUTER_MARGIN; row++) {
     for (let col = -HALO_OUTER_MARGIN; col < position.width + HALO_OUTER_MARGIN; col++) {
@@ -44,9 +45,10 @@ export function assessAlphaBandHalo(imageData, position, alphaMap) {
       }
 
       const idx = (pixelY * imageData.width + pixelX) * 4
-      const lum = 0.2126 * imageData.data[idx]
-        + 0.7152 * imageData.data[idx + 1]
-        + 0.0722 * imageData.data[idx + 2]
+      const r = imageData.data[idx]
+      const g = imageData.data[idx + 1]
+      const b = imageData.data[idx + 2]
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
 
       const inside = row >= 0 && col >= 0 && row < position.height && col < position.width
       const alpha = inside ? alphaMap[row * position.width + col] : 0
@@ -62,6 +64,9 @@ export function assessAlphaBandHalo(imageData, position, alphaMap) {
         outerSum += lum
         outerSq += lum * lum
         outerCount++
+        if (r <= NEAR_BLACK_THRESHOLD && g <= NEAR_BLACK_THRESHOLD && b <= NEAR_BLACK_THRESHOLD) {
+          outerNearBlack++
+        }
       }
     }
   }
@@ -71,11 +76,12 @@ export function assessAlphaBandHalo(imageData, position, alphaMap) {
   const outerStd = outerCount > 0
     ? Math.sqrt(Math.max(0, outerSq / outerCount - outerMean * outerMean))
     : 1
+  const outerNearBlackRatio = outerCount > 0 ? outerNearBlack / outerCount : 0
 
   const deltaLum = bandMean - outerMean
   const visibility = deltaLum / Math.max(1, outerStd)
 
-  return { bandCount, outerCount, deltaLum, visibility }
+  return { bandCount, outerCount, deltaLum, visibility, outerMean, outerNearBlackRatio }
 }
 
 /** Ratio of near-black pixels inside the watermark region after restoration. */
@@ -150,10 +156,12 @@ export function validateRestoration(originalImageData, restoredImageData, positi
   const postNcc = computeRegionNCC(restoredImageData.data, restoredImageData.width, position, alphaMap)
   const residualNccRatio = preRemovalNcc > 0 ? postNcc / preRemovalNcc : postNcc
 
-  // Original must show watermark-like halo; restored region must not collapse to black.
+  // Original must show watermark-like halo; restored region must not collapse into an artificial dark hole.
+  // Compare against outerNearBlackRatio so legitimate pure-black corners (night scenes, dark UI, studio black) still pass.
   const haloOk = halo.bandCount >= 8 && halo.visibility >= MIN_HALO_VISIBILITY
   const residualOk = postNcc < 0.35 || residualNccRatio <= MAX_RESIDUAL_NCC_RATIO
-  const noDarkHole = nearBlackRatio < 0.35
+  const nearBlackIncrease = Math.max(0, nearBlackRatio - halo.outerNearBlackRatio)
+  const noDarkHole = nearBlackRatio < 0.35 || nearBlackIncrease < 0.25
 
   const valid = haloOk && residualOk && noDarkHole
 
@@ -163,5 +171,6 @@ export function validateRestoration(originalImageData, restoredImageData, positi
     haloVisibility: halo.visibility,
     residualNccRatio,
     nearBlackRatio,
+    outerNearBlackRatio: halo.outerNearBlackRatio,
   }
 }
