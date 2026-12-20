@@ -2,7 +2,10 @@
 
 # Gemini & Veo Watermark Remover — Lossless AI Watermark Removal Tool
 
-Version 0.3.1 refines the half-scale image geometry and confidence controls aligned with GeminiWatermarkTool v0.3.2, adds dedicated **Google Flow (2026 diamond)** + Veo 3 / 3.1 WebCodecs video workflows, and syncs canonical Pictx Studio links. Node video requires FFmpeg and ffprobe on PATH. Use `--region x,y,width,height` for a custom video region or `--threshold 0.7` for stricter image detection.
+[![npm version](https://img.shields.io/npm/v/@pictx/gemini-veo-watermark-remover)](https://www.npmjs.com/package/@pictx/gemini-veo-watermark-remover)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Version 0.4.1 matches the live npm package [`@pictx/gemini-veo-watermark-remover@0.4.1`](https://www.npmjs.com/package/@pictx/gemini-veo-watermark-remover), refines half-scale image geometry and confidence controls aligned with GeminiWatermarkTool v0.3.2, adds dedicated **Google Flow (2026 diamond)** + Veo 3 / 3.1 WebCodecs video workflows, and syncs canonical Pictx Studio links. Node video requires FFmpeg and ffprobe on PATH. Use `--region x,y,width,height` for a custom video region or `--threshold 0.7` for stricter image detection.
 
 An open-source tool to **remove Gemini image watermarks and Google Flow / Veo video watermarks** from supported AI-generated outputs with high-fidelity, reproducible results. Built with pure JavaScript, the engine uses a mathematically exact **Reverse Alpha Blending** algorithm instead of unpredictable AI inpainting.
 
@@ -18,7 +21,7 @@ An open-source tool to **remove Gemini image watermarks and Google Flow / Veo vi
   <a href="https://removegeminiwatermark.io/google-flow-watermark-remover/"><img src="https://img.shields.io/badge/🎬_Google_Flow_%26_Veo-removegeminiwatermark.io-c6512e?style=for-the-badge" alt="Google Flow & Veo Remover"></a>&nbsp;
   <a href="https://pictx.ai/tools/veo-watermark-remover"><img src="https://img.shields.io/badge/✨_Pictx_Studio-15_Free_Credits-1a1918?style=for-the-badge" alt="Pictx AI Studio"></a>&nbsp;
   <a href="https://www.npmjs.com/package/@pictx/gemini-veo-watermark-remover"><img src="https://img.shields.io/badge/📦_npm-@pictx/gemini--veo--watermark--remover-CB3837?style=for-the-badge" alt="npm package"></a>&nbsp;
-  <a href="https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js"><img src="https://img.shields.io/badge/🐒_Userscript-v0.3.1-green?style=for-the-badge" alt="Userscript"></a>&nbsp;
+  <a href="https://removegeminiwatermark.io/userscript/gemini-veo-watermark-remover.user.js"><img src="https://img.shields.io/badge/🐒_Userscript-v0.4.1-green?style=for-the-badge" alt="Userscript"></a>&nbsp;
   <a href="https://pictx.ai/tools/image-watermark-remover"><img src="https://img.shields.io/badge/🧹_Image_Cleaner-pictx.ai-444444?style=for-the-badge" alt="General AI Watermark Remover"></a>
 </p>
 
